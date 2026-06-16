@@ -1,0 +1,2119 @@
+# companies.yaml
+# Format: name, slug, ats, [url if ats: direct]
+# ATS options: greenhouse, lever, ashby, gem, smartrecruiters, direct
+# Slugs marked # unverified need confirmation before first run:
+#   Greenhouse: https://boards.greenhouse.io/{slug}
+#   Lever:      https://jobs.lever.co/{slug}
+#   Ashby:      https://jobs.ashbyhq.com/{slug}
+#   Gem:        https://jobs.gem.com/{slug}
+#   Gem API:    https://api.gem.com/job_board/v0/{slug}/job_posts/
+# Contributing: add entries here and open a PR, or share the Google Sheet link
+
+# ── Cloud / Infrastructure ────────────────────────────────────────────────────
+
+- name: Cloudflare
+  slug: cloudflare
+  ats: greenhouse
+
+- name: Fastly
+  slug: fastly
+  ats: greenhouse
+
+- name: DigitalOcean
+  slug: digitalocean
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+- name: CoreWeave
+  slug: coreweave
+  ats: greenhouse
+
+- name: Fly.io
+  slug: fly-io
+  ats: ashby  # UNVERIFIED - ATS not auto-identified
+
+- name: Railway
+  slug: railway
+  ats: ashby
+
+- name: Render
+  slug: render
+  ats: ashby
+
+- name: Modal
+  slug: modal
+  ats: ashby
+
+- name: Anyscale
+  slug: anyscale
+  ats: ashby
+
+- name: Lambda Labs
+  slug: lambda
+  ats: ashby
+
+- name: Together AI
+  slug: togetherai
+  ats: greenhouse
+
+- name: Replicate
+  slug: replicate
+  ats: ashby  # UNVERIFIED - ATS not auto-identified
+
+- name: OVHcloud
+  slug: ovhcloud
+  ats: direct
+  url: https://careers.ovhcloud.com/
+
+- name: Rackspace
+  slug: rackspace
+  ats: direct
+  url: https://jobs.rackspace.com/
+
+- name: Equinix
+  slug: equinix
+  ats: direct
+  url: https://careers.equinix.com/
+
+# ── Networking / CDN ──────────────────────────────────────────────────────────
+
+- name: Akamai
+  slug: akamai
+  ats: direct
+  url: https://careers.akamai.com/careers
+
+- name: Arista Networks
+  slug: arista
+  ats: direct
+  url: https://www.arista.com/en/careers
+
+- name: Juniper Networks
+  slug: juniper
+  ats: direct
+  url: https://careers.juniper.net
+
+- name: Palo Alto Networks
+  ats: workday
+  workday:
+    tenant: paloaltonetworks
+    dc: wd5
+    site: panwexternalcareers
+
+- name: Zscaler
+  slug: zscaler
+  ats: greenhouse
+
+- name: Illumio
+  slug: illumio
+  ats: ashby
+
+- name: Isovalent
+  slug: isovalent
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+- name: F5 Networks
+  slug: f5
+  ats: direct
+  url: https://f5.com/company/careers
+
+- name: Fortinet
+  slug: fortinet
+  ats: direct
+  url: https://www.fortinet.com/corporate/careers
+
+- name: A10 Networks
+  slug: a10networks
+  ats: greenhouse  # UNVERIFIED - Workday osv-a10networks.wd5, site id unconfirmed
+
+- name: Ciena
+  slug: ciena
+  ats: direct
+  url: https://careers.ciena.com/
+
+- name: Calix
+  slug: calix
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+- name: Viavi Solutions
+  slug: viavi
+  ats: direct
+  url: https://www.viavisolutions.com/en-us/careers
+
+- name: Zayo
+  slug: zayo
+  ats: direct
+  url: https://www.zayo.com/careers/
+
+- name: Lumen Technologies
+  slug: lumen
+  ats: direct
+  url: https://jobs.lumen.com/
+
+- name: GTT Communications
+  slug: gtt
+  ats: direct
+  url: https://www.gtt.net/us-en/careers
+
+- name: Cogent Communications
+  slug: cogent
+  ats: direct
+  url: https://www.cogentco.com/en/about-cogent/careers
+
+# ── Semiconductor / Hardware ──────────────────────────────────────────────────
+
+- name: NVIDIA
+  ats: workday
+  workday:
+    tenant: nvidia
+    dc: wd5
+    site: NVIDIAExternalCareerSite
+
+- name: Intel
+  slug: intel
+  ats: direct
+  url: https://jobs.intel.com/en/search-jobs/Intern
+
+- name: AMD
+  slug: amd
+  ats: direct
+  url: https://careers.amd.com/careers-home/jobs?keywords=intern
+
+- name: Qualcomm
+  slug: qualcomm
+  ats: direct
+  url: https://careers.qualcomm.com/careers/search?keywords=intern
+
+- name: Broadcom
+  slug: broadcom
+  ats: direct
+  url: https://careers.broadcom.com/
+
+- name: Marvell Technology
+  slug: marvell
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+- name: Arm
+  slug: arm
+  ats: direct  # iCIMS (unsupported ATS)
+  url: https://careers.arm.com
+
+- name: Cadence Design Systems
+  slug: cadence
+  ats: direct
+  url: https://cadence.com/en_US/home/company/careers.html
+
+- name: Synopsys
+  slug: synopsys
+  ats: direct
+  url: https://careers.synopsys.com/
+
+- name: Texas Instruments
+  slug: ti
+  ats: direct
+  url: https://careers.ti.com/
+
+- name: Microchip Technology
+  slug: microchip
+  ats: direct
+  url: https://careers.microchip.com/
+
+- name: Lattice Semiconductor
+  slug: lattice
+  ats: greenhouse
+
+- name: Silicon Labs
+  slug: silabs
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+- name: Nordic Semiconductor
+  slug: nordic
+  ats: direct
+  url: https://www.nordicsemi.com/About-us/Careers
+
+- name: Micron Technology
+  ats: workday
+  workday:
+    tenant: micron
+    dc: wd1
+    site: External
+
+- name: Western Digital
+  slug: westerndigital
+  ats: direct
+  url: https://jobs.westerndigital.com/
+
+- name: Seagate
+  slug: seagate
+  ats: direct
+  url: https://careers.seagate.com/
+
+- name: Tenstorrent
+  slug: tenstorrent
+  ats: greenhouse
+
+- name: Etched
+  slug: etched
+  ats: ashby
+
+- name: Cerebras
+  slug: cerebras-systems
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+- name: SambaNova Systems
+  slug: sambanova
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+# ── Observability / DevOps / Platform ────────────────────────────────────────
+
+- name: Datadog
+  slug: datadog
+  ats: greenhouse
+
+- name: Grafana Labs
+  slug: grafanalabs
+  ats: greenhouse
+
+- name: Honeycomb
+  slug: honeycomb
+  ats: greenhouse
+
+- name: Sentry
+  slug: sentry
+  ats: ashby
+
+- name: PagerDuty
+  slug: pagerduty
+  ats: greenhouse
+
+- name: New Relic
+  slug: newrelic
+  ats: greenhouse
+
+- name: Chronosphere
+  slug: chronosphere
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+- name: Cribl
+  slug: cribl
+  ats: greenhouse
+
+- name: Dynatrace
+  slug: dynatrace
+  ats: direct
+  url: https://careers.dynatrace.com/
+
+- name: Harness
+  slug: harness
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+- name: Buildkite
+  slug: buildkite
+  ats: greenhouse
+
+- name: CircleCI
+  slug: circleci
+  ats: greenhouse
+
+- name: JFrog
+  slug: jfrog
+  ats: greenhouse
+
+- name: GitLab
+  slug: gitlab
+  ats: greenhouse
+
+- name: Doppler
+  slug: doppler
+  ats: ashby
+
+- name: HashiCorp
+  slug: hashicorp
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+- name: Pulumi
+  slug: pulumi
+  ats: lever  # UNVERIFIED - ATS not auto-identified
+
+- name: Temporal
+  slug: temporal
+  ats: ashby
+
+- name: Sourcegraph
+  slug: sourcegraph91
+  ats: greenhouse
+
+- name: Kong
+  slug: kong
+  ats: ashby
+
+- name: Atlassian
+  slug: atlassian
+  ats: direct
+  url: https://www.atlassian.com/company/careers
+
+- name: GitHub
+  slug: github
+  ats: direct
+  url: https://github.com/about/careers
+
+# ── Databases / Data Infrastructure ──────────────────────────────────────────
+
+- name: Databricks
+  slug: databricks
+  ats: greenhouse
+
+- name: Snowflake
+  slug: snowflake
+  ats: ashby
+
+- name: CockroachDB
+  slug: cockroachdb
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+- name: PlanetScale
+  slug: planetscale
+  ats: greenhouse
+
+- name: Neon
+  slug: neon
+  ats: ashby
+
+- name: Turso
+  slug: turso
+  ats: ashby  # UNVERIFIED - ATS not auto-identified
+
+- name: SingleStore
+  slug: singlestore
+  ats: greenhouse
+
+- name: Firebolt
+  slug: firebolt
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+- name: ClickHouse
+  slug: clickhouse
+  ats: greenhouse
+
+- name: Redpanda
+  slug: redpanda-data
+  ats: ashby
+
+- name: Materialize
+  slug: materialize
+  ats: ashby
+
+- name: Confluent
+  slug: confluent
+  ats: ashby
+
+- name: Imply
+  slug: imply
+  ats: greenhouse
+
+- name: StarTree
+  slug: startree
+  ats: greenhouse
+
+- name: YugabyteDB
+  slug: yugabyte
+  ats: greenhouse
+
+- name: MongoDB
+  slug: mongodb
+  ats: greenhouse
+
+- name: Elastic
+  slug: elastic
+  ats: greenhouse
+
+- name: Couchbase
+  slug: couchbase
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+- name: Redis
+  slug: redis
+  ats: ashby
+
+- name: TimescaleDB
+  slug: timescale
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+- name: InfluxData
+  slug: influxdata
+  ats: ashby
+
+- name: TigerBeetle
+  slug: tigerbeetle
+  ats: direct
+  url: https://tigerbeetle.com/careers
+
+- name: Airbyte
+  slug: airbyte
+  ats: ashby
+
+- name: dbt Labs
+  slug: dbtlabsinc
+  ats: greenhouse
+
+# ── AI / ML ───────────────────────────────────────────────────────────────────
+
+- name: Anthropic
+  slug: anthropic
+  ats: greenhouse
+
+- name: Cohere
+  slug: cohere
+  ats: ashby
+
+- name: Scale AI
+  slug: scaleai
+  ats: greenhouse
+
+- name: Weights & Biases
+  slug: wandb
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+- name: Hugging Face
+  slug: huggingface
+  ats: greenhouse  # UNVERIFIED - greenhouse slug 404; recheck (huggingface.co)
+
+- name: Baseten
+  slug: baseten
+  ats: ashby
+
+- name: Groq
+  slug: groq
+  ats: gem
+
+- name: Mistral AI
+  slug: mistral
+  ats: lever
+
+- name: Perplexity
+  slug: perplexity
+  ats: ashby
+
+- name: Imbue
+  slug: imbue
+  ats: greenhouse
+
+- name: Anyscale
+  slug: anyscale
+  ats: ashby
+
+- name: Determined AI
+  slug: determined-ai
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified (now HPE)
+
+- name: OctoAI
+  slug: octoai
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+- name: Recursion Pharmaceuticals
+  slug: recursion
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+- name: Insitro
+  slug: insitro
+  ats: ashby
+
+- name: Schrodinger
+  slug: schrodinger
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+# ── Security ──────────────────────────────────────────────────────────────────
+
+- name: CrowdStrike
+  ats: workday
+  workday:
+    tenant: crowdstrike
+    dc: wd5
+    site: crowdstrikecareers
+
+- name: SentinelOne
+  slug: sentinelone
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+- name: Okta
+  slug: okta
+  ats: greenhouse
+
+- name: Wiz
+  slug: wiz
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+- name: Orca Security
+  slug: orca
+  ats: greenhouse
+
+- name: Lacework
+  slug: lacework
+  ats: direct  # Oracle Recruiting Cloud (unsupported)
+  url: https://careers.lacework.com
+
+- name: Snyk
+  slug: snyk
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+- name: Rapid7
+  slug: rapid7
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+- name: Tenable
+  slug: tenableinc
+  ats: greenhouse
+
+- name: Qualys
+  ats: workday
+  workday:
+    tenant: qualys
+    dc: wd5
+    site: Careers
+
+- name: Vanta
+  slug: vanta
+  ats: ashby
+
+- name: Drata
+  slug: drata
+  ats: ashby
+
+- name: Corelight
+  slug: corelight
+  ats: greenhouse
+
+- name: Abnormal Security
+  slug: abnormalsecurity
+  ats: greenhouse
+
+- name: Recorded Future
+  slug: recorded-future
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+- name: Huntress
+  slug: huntress
+  ats: greenhouse
+
+- name: Arctic Wolf
+  ats: workday
+  workday:
+    tenant: arcticwolf
+    dc: wd1
+    site: External
+
+- name: Vectra AI
+  slug: vectra
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+- name: Coalition
+  slug: coalition
+  ats: greenhouse
+
+- name: KnowBe4
+  slug: knowbe4
+  ats: greenhouse
+
+- name: Proofpoint
+  ats: workday
+  workday:
+    tenant: proofpoint
+    dc: wd5
+    site: proofpointcareers
+
+- name: Mimecast
+  slug: mimecast
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+- name: Darktrace
+  slug: darktrace
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+# ── HFT / Quant Finance ───────────────────────────────────────────────────────
+
+- name: Jane Street
+  slug: jane-street
+  ats: direct
+  url: https://www.janestreet.com/join-jane-street/open-roles/
+
+- name: Citadel
+  slug: citadel
+  ats: direct
+  url: https://www.citadel.com/careers/open-opportunities/students/
+
+- name: Citadel Securities
+  slug: citadel-securities
+  ats: direct
+  url: https://www.citadelsecurities.com/careers/open-opportunities/students/
+
+- name: Hudson River Trading
+  slug: hrt
+  ats: direct
+  url: https://www.hudsonrivertrading.com/careers/
+
+- name: Jump Trading
+  slug: jump
+  ats: direct
+  url: https://www.jumptrading.com/careers/
+
+- name: Two Sigma
+  slug: two-sigma
+  ats: greenhouse  # UNVERIFIED - bespoke own careers site (careers.twosigma.com)
+
+- name: DE Shaw
+  slug: de-shaw
+  ats: direct
+  url: https://www.deshaw.com/careers/internships
+
+- name: Optiver
+  slug: optiver
+  ats: greenhouse
+
+- name: IMC Trading
+  slug: imc
+  ats: greenhouse
+
+- name: Akuna Capital
+  slug: akuna-capital
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+- name: DRW
+  slug: drw
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+- name: Five Rings
+  slug: five-rings
+  ats: direct
+  url: https://fiverings.com/apply/
+
+- name: SIG (Susquehanna)
+  slug: sig
+  ats: direct
+  url: https://careers.sig.com/
+
+- name: Virtu Financial
+  slug: virtu
+  ats: direct
+  url: https://www.virtu.com/careers/
+
+- name: Flow Traders
+  slug: flowtraders
+  ats: direct
+  url: https://www.flowtraders.com/careers
+
+- name: Belvedere Trading
+  slug: belvederetrading
+  ats: lever
+
+- name: Cboe Global Markets
+  slug: cboe
+  ats: direct
+  url: https://careers.cboe.com/
+
+- name: CME Group
+  slug: cme
+  ats: direct
+  url: https://jobs.cmegroup.com/
+
+# ── Fintech ───────────────────────────────────────────────────────────────────
+
+- name: Stripe
+  slug: stripe
+  ats: greenhouse
+
+- name: Brex
+  slug: brex
+  ats: greenhouse
+
+- name: Rippling
+  slug: rippling
+  ats: direct  # iCIMS (unsupported ATS)
+  url: https://careers.rippling.com
+
+- name: Carta
+  slug: carta
+  ats: greenhouse
+
+- name: Plaid
+  slug: plaid
+  ats: ashby
+
+- name: Marqeta
+  slug: marqeta
+  ats: greenhouse
+
+- name: Ramp
+  slug: ramp
+  ats: ashby
+
+- name: Affirm
+  slug: affirm
+  ats: greenhouse
+
+- name: Robinhood
+  slug: robinhood
+  ats: greenhouse
+
+- name: Coinbase
+  slug: coinbase
+  ats: greenhouse
+
+- name: Kraken
+  slug: kraken
+  ats: lever
+
+- name: Gemini
+  slug: gemini
+  ats: greenhouse
+
+- name: Paxos
+  slug: paxos
+  ats: ashby
+
+- name: Circle
+  slug: circle
+  ats: direct  # Phenom (widgets returned 0 — UNVERIFIED)
+  url: https://careers.circle.com
+
+- name: Anchorage Digital
+  slug: anchorage
+  ats: lever
+
+- name: Chainalysis
+  slug: chainalysis
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+- name: Alchemy
+  slug: alchemy
+  ats: ashby
+
+- name: Adyen
+  slug: adyen
+  ats: direct
+  url: https://careers.adyen.com/
+
+- name: Checkout.com
+  slug: checkout
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+- name: Block (Square)
+  slug: block
+  ats: greenhouse
+
+- name: Chime
+  slug: chime
+  ats: greenhouse
+
+- name: Klarna
+  slug: klarna
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+- name: Toast
+  slug: toast
+  ats: greenhouse
+
+- name: Gusto
+  slug: gusto
+  ats: greenhouse
+
+- name: Navan
+  slug: navan
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+# ── Big Tech ──────────────────────────────────────────────────────────────────
+
+- name: Google
+  slug: google
+  ats: direct
+  url: https://careers.google.com/jobs/results/?employment_type=INTERN
+
+- name: Amazon / AWS
+  slug: amazon
+  ats: direct
+  url: https://www.amazon.jobs/en/search?base_query=intern&job_type=intern
+
+- name: Meta
+  slug: meta
+  ats: direct
+  url: https://www.metacareers.com/jobs?roles[0]=intern
+
+- name: Microsoft
+  slug: microsoft
+  ats: direct
+  url: https://jobs.careers.microsoft.com/global/en/search?q=intern
+
+- name: Apple
+  slug: apple
+  ats: direct
+  url: https://jobs.apple.com/en-us/search?team=internships
+
+- name: Netflix
+  slug: netflix
+  ats: lever
+
+- name: Uber
+  slug: uber
+  ats: greenhouse  # UNVERIFIED - own platform + iCIMS (university); skip per user
+
+- name: Lyft
+  slug: lyft
+  ats: greenhouse
+
+- name: Airbnb
+  slug: airbnb
+  ats: greenhouse
+
+- name: DoorDash
+  slug: doordashusa
+  ats: greenhouse
+
+- name: Instacart
+  slug: instacart
+  ats: greenhouse
+
+- name: Snap
+  ats: workday
+  workday:
+    tenant: snapchat
+    dc: wd1
+    site: snap
+    host: myworkdaysite
+
+- name: Pinterest
+  slug: pinterest
+  ats: greenhouse
+
+- name: Reddit
+  slug: reddit
+  ats: greenhouse
+
+- name: Discord
+  slug: discord
+  ats: greenhouse
+
+- name: Spotify
+  slug: spotify
+  ats: lever
+
+- name: Twitch
+  slug: twitch
+  ats: greenhouse
+
+- name: LinkedIn
+  slug: linkedin
+  ats: direct
+  url: https://careers.linkedin.com/
+
+- name: Salesforce
+  slug: salesforce
+  ats: direct
+  url: https://careers.salesforce.com/
+
+- name: Oracle
+  slug: oracle
+  ats: direct
+  url: https://careers.oracle.com/
+
+- name: IBM
+  slug: ibm
+  ats: direct
+  url: https://www.ibm.com/employment/
+
+- name: ServiceNow
+  slug: servicenow
+  ats: direct
+  url: https://careers.servicenow.com/
+
+- name: Workday
+  ats: workday
+  workday:
+    tenant: workday
+    dc: wd5
+    site: Workday
+
+- name: Zoom
+  slug: zoom
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+- name: Twilio
+  slug: twilio
+  ats: greenhouse
+
+- name: Shopify
+  slug: shopify
+  ats: direct
+  url: https://www.shopify.com/careers
+
+- name: Canva
+  slug: Canva
+  ats: smartrecruiters
+
+- name: Figma
+  slug: figma
+  ats: greenhouse
+
+- name: Notion
+  slug: notion
+  ats: ashby
+
+- name: Airtable
+  slug: airtable
+  ats: greenhouse
+
+- name: Asana
+  slug: asana
+  ats: greenhouse
+
+- name: Box
+  slug: box
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+- name: Dropbox
+  slug: dropbox
+  ats: greenhouse
+
+- name: DocuSign
+  slug: docusign
+  ats: greenhouse
+
+- name: Zendesk
+  ats: workday
+  workday:
+    tenant: zendesk
+    dc: wd1
+    site: zendesk
+
+- name: Freshworks
+  slug: freshworks
+  ats: smartrecruiters
+
+- name: Monday.com
+  slug: mondaydotcom
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+- name: ClickUp
+  slug: clickup
+  ats: ashby
+
+- name: HubSpot
+  slug: hubspot
+  ats: greenhouse
+
+- name: Klaviyo
+  slug: klaviyo
+  ats: greenhouse
+
+- name: Braze
+  slug: braze
+  ats: greenhouse
+
+- name: Amplitude
+  slug: amplitude
+  ats: greenhouse
+
+- name: Mixpanel
+  slug: mixpanel
+  ats: greenhouse
+
+- name: Retool
+  slug: retool
+  ats: gem
+
+- name: Linear
+  slug: linear
+  ats: ashby
+
+- name: Vercel
+  slug: vercel
+  ats: greenhouse
+
+- name: Supabase
+  slug: supabase
+  ats: ashby
+
+- name: Clerk
+  slug: clerk
+  ats: ashby
+
+- name: Raycast
+  slug: raycast
+  ats: ashby
+
+- name: WorkOS
+  slug: workos
+  ats: ashby
+
+- name: Stytch
+  slug: stytch
+  ats: ashby
+
+- name: Resend
+  slug: resend
+  ats: ashby
+
+- name: Infisical
+  slug: infisical
+  ats: ashby
+
+# ── Gaming ────────────────────────────────────────────────────────────────────
+
+- name: Riot Games
+  slug: riot-games
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+- name: Epic Games
+  slug: epicgames
+  ats: greenhouse
+
+- name: Roblox
+  slug: roblox
+  ats: greenhouse
+
+- name: Unity Technologies
+  slug: unity
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+- name: Niantic
+  slug: niantic
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+- name: Electronic Arts
+  slug: ea
+  ats: direct
+  url: https://jobs.ea.com/
+
+- name: Take-Two Interactive
+  slug: take-two
+  ats: direct
+  url: https://careers.take2games.com/
+
+- name: Zynga
+  slug: zynga
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+- name: Activision Blizzard
+  slug: activision-blizzard
+  ats: direct
+  url: https://careers.activisionblizzard.com/
+
+# ── Defense / Aerospace ───────────────────────────────────────────────────────
+
+- name: Palantir
+  slug: palantir
+  ats: lever
+
+- name: Anduril
+  slug: anduril
+  ats: lever  # UNVERIFIED - ATS not auto-identified
+
+- name: Shield AI
+  slug: shieldai
+  ats: lever
+
+- name: SpaceX
+  slug: spacex
+  ats: direct
+  url: https://www.spacex.com/careers/
+
+- name: Blue Origin
+  slug: blueorigin
+  ats: direct
+  url: https://www.blueorigin.com/careers
+
+- name: Rocket Lab
+  slug: rocketlab
+  ats: greenhouse
+
+- name: Planet Labs
+  slug: planet
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+- name: Maxar Technologies
+  slug: maxar
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+- name: Raytheon
+  slug: raytheon
+  ats: direct
+  url: https://careers.rtx.com/
+
+- name: Lockheed Martin
+  slug: lockheed
+  ats: direct
+  url: https://www.lockheedmartinjobs.com/
+
+- name: Northrop Grumman
+  slug: northrop
+  ats: direct
+  url: https://www.northropgrumman.com/careers/
+
+- name: Booz Allen Hamilton
+  slug: boozallen
+  ats: direct
+  url: https://careers.boozallen.com/
+
+- name: Leidos
+  slug: leidos
+  ats: direct
+  url: https://careers.leidos.com/
+
+- name: MITRE
+  slug: mitre
+  ats: direct
+  url: https://careers.mitre.org/
+
+- name: SAIC
+  slug: saic
+  ats: direct
+  url: https://jobs.saic.com/
+
+# ── Automotive / Robotics ─────────────────────────────────────────────────────
+
+- name: Tesla
+  slug: tesla
+  ats: direct
+  url: https://www.tesla.com/careers/search
+
+- name: Waymo
+  slug: waymo
+  ats: greenhouse
+
+- name: Aurora
+  slug: aurora
+  ats: greenhouse  # UNVERIFIED - ATS not identified (aurora.tech/careers)
+
+- name: Rivian
+  slug: rivian
+  ats: direct  # iCIMS (unsupported ATS)
+  url: https://careers.rivian.com
+
+- name: Mobileye
+  slug: mobileye
+  ats: direct
+  url: https://mobileye.com/careers/
+
+- name: Zoox
+  slug: zoox
+  ats: lever
+
+- name: Lucid Motors
+  slug: lucid
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+- name: Cruise
+  slug: cruise
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+# ── Enterprise Storage / Systems ──────────────────────────────────────────────
+
+- name: Pure Storage
+  slug: purestorage
+  ats: greenhouse
+
+- name: NetApp
+  ats: eightfold
+  eightfold:
+    tenant: netapp
+    domain: netapp.com
+
+- name: HPE
+  ats: phenom
+  phenom:
+    host: careers.hpe.com
+
+- name: Dell Technologies
+  slug: dell
+  ats: direct
+  url: https://jobs.dell.com/
+
+# ── Telecom ───────────────────────────────────────────────────────────────────
+
+- name: Ericsson
+  slug: ericsson
+  ats: direct
+  url: https://jobs.ericsson.com/
+
+- name: Nokia
+  slug: nokia
+  ats: direct
+  url: https://careers.nokia.com/
+
+- name: T-Mobile
+  slug: tmobile
+  ats: direct
+  url: https://careers.t-mobile.com/
+
+- name: Verizon
+  slug: verizon
+  ats: direct
+  url: https://mycareer.verizon.com/
+
+- name: Comcast
+  slug: comcast
+  ats: direct
+  url: https://jobs.comcast.com/
+
+- name: AT&T
+  slug: att
+  ats: direct
+  url: https://www.att.jobs/
+
+# ── IoT / Edge / Embedded ─────────────────────────────────────────────────────
+
+- name: Samsara
+  slug: samsara
+  ats: greenhouse
+
+- name: Verkada
+  slug: verkada
+  ats: greenhouse
+
+- name: Particle
+  slug: particle
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+- name: Synadia (NATS)
+  slug: synadia
+  ats: ashby  # UNVERIFIED - ATS not auto-identified
+
+# ── Healthcare Tech ───────────────────────────────────────────────────────────
+
+- name: Epic Systems
+  slug: epic
+  ats: direct
+  url: https://careers.epic.com/
+
+- name: Veeva Systems
+  slug: veeva
+  ats: lever
+
+- name: Doximity
+  slug: doximity
+  ats: greenhouse
+
+- name: Flatiron Health
+  slug: flatiron
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+- name: Tempus
+  slug: tempus
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+- name: Color Health
+  slug: color
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+- name: Komodo Health
+  slug: komodohealth
+  ats: greenhouse
+
+- name: Medallion
+  slug: medallion
+  ats: ashby
+
+- name: Commure
+  slug: commure
+  ats: ashby
+
+- name: Benchling
+  slug: benchling
+  ats: ashby
+
+- name: Illumina
+  slug: illumina
+  ats: direct
+  url: https://careers.illumina.com/
+
+- name: 10x Genomics
+  slug: 10xgenomics
+  ats: greenhouse
+
+# ── E-commerce / Marketplace ──────────────────────────────────────────────────
+
+- name: eBay
+  slug: ebay
+  ats: direct  # Phenom (widgets returned 0 — UNVERIFIED)
+  url: https://careers.ebay.com
+
+- name: Wayfair
+  slug: wayfair
+  ats: greenhouse
+
+- name: Etsy
+  slug: etsy
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+- name: Chewy
+  ats: phenom
+  phenom:
+    host: careers.chewy.com
+
+- name: StockX
+  slug: stockx
+  ats: greenhouse
+
+- name: GOAT
+  slug: goat
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+- name: Poshmark
+  slug: poshmark
+  ats: ashby
+
+# ── Travel ────────────────────────────────────────────────────────────────────
+
+- name: Expedia
+  slug: expedia
+  ats: direct
+  url: https://careers.expedia.com/
+
+- name: Booking Holdings
+  slug: bookingholdings
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+- name: Tripadvisor
+  slug: tripadvisor
+  ats: greenhouse
+
+- name: Hopper
+  slug: hopper
+  ats: ashby
+
+# ── Media / Streaming ─────────────────────────────────────────────────────────
+
+- name: Disney / Hulu
+  slug: disney
+  ats: direct
+  url: https://jobs.disneycareers.com/
+
+- name: Warner Bros Discovery
+  slug: wbd
+  ats: direct
+  url: https://careers.wbd.com/
+
+- name: NBCUniversal
+  slug: nbcuniversal
+  ats: direct
+  url: https://www.nbcunicareers.com/
+
+- name: SiriusXM
+  slug: siriusxm
+  ats: direct  # iCIMS (unsupported ATS)
+  url: https://careers.siriusxm.com
+
+# ── Real Estate Tech ──────────────────────────────────────────────────────────
+
+- name: Zillow
+  slug: zillow
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+- name: Redfin
+  slug: redfin
+  ats: direct  # Phenom (widgets returned 0 — UNVERIFIED)
+  url: https://careers.redfin.com
+
+- name: Opendoor
+  slug: opendoor
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+- name: Compass
+  slug: compass
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+- name: CoStar
+  slug: costar
+  ats: greenhouse # unverified
+
+- name: Procore
+  slug: procore
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+# ── Supply Chain / Logistics ──────────────────────────────────────────────────
+
+- name: Flexport
+  slug: flexport
+  ats: greenhouse
+
+- name: Project44
+  slug: project44
+  ats: greenhouse
+
+- name: Motive (KeepTruckin)
+  slug: motive
+  ats: greenhouse
+
+- name: Convoy
+  slug: convoy
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+# ── HR Tech ───────────────────────────────────────────────────────────────────
+
+- name: Lattice
+  slug: lattice
+  ats: greenhouse
+
+- name: Culture Amp
+  slug: cultureamp
+  ats: greenhouse
+
+- name: Leapsome
+  slug: leapsome
+  ats: ashby
+
+# ── Marketing Tech ────────────────────────────────────────────────────────────
+
+- name: Iterable
+  slug: iterable
+  ats: greenhouse
+
+- name: Attentive
+  slug: attentive
+  ats: greenhouse
+
+# ── Sports / Entertainment Tech ───────────────────────────────────────────────
+
+- name: DraftKings
+  slug: draftkings
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+- name: FanDuel
+  slug: fanduel
+  ats: greenhouse
+
+- name: Strava
+  slug: strava
+  ats: ashby
+
+- name: Sportradar
+  slug: sportradar
+  ats: smartrecruiters # unverified
+
+- name: Peloton
+  slug: peloton
+  ats: greenhouse
+
+# ── EdTech ────────────────────────────────────────────────────────────────────
+
+- name: Duolingo
+  slug: duolingo
+  ats: greenhouse
+
+- name: Coursera
+  slug: coursera
+  ats: greenhouse
+
+- name: Chegg
+  slug: chegg
+  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
+
+- name: Instructure (Canvas)
+  slug: instructure
+  ats: ashby
+
+# ── Energy Tech ───────────────────────────────────────────────────────────────
+
+- name: Enphase Energy
+  slug: enphase
+  ats: greenhouse  # UNVERIFIED - possibly SuccessFactors/Taleo
+
+- name: Sunnova
+  slug: sunnova
+  ats: greenhouse
+
+- name: Stem
+  ats: workday
+  workday:
+    tenant: stem
+    dc: wd12
+    site: StemInc
+
+- name: Itron
+  slug: itron
+  ats: direct
+  url: https://careers.itron.com/
+
+# ── National Labs ──────────────────────────────────────────────────────────────
+
+- name: Sandia National Laboratories
+  slug: sandia
+  ats: direct
+  url: https://www.sandia.gov/careers/
+
+- name: Lawrence Livermore
+  slug: llnl
+  ats: direct
+  url: https://www.llnl.gov/join-our-team/careers
+
+- name: Argonne National Laboratory
+  slug: argonne
+  ats: direct
+  url: https://www.anl.gov/hr/careers
+
+- name: Oak Ridge National Laboratory
+  slug: ornl
+  ats: direct
+  url: https://jobs.ornl.gov/
+
+# ── Consulting Tech Arms ──────────────────────────────────────────────────────
+
+- name: Palantir
+  slug: palantir
+  ats: lever
+
+- name: McKinsey (QuantumBlack)
+  slug: mckinsey
+  ats: direct
+  url: https://www.mckinsey.com/careers
+
+- name: BCG X
+  slug: bcg
+  ats: direct
+  url: https://careers.bcg.com/
+
+- name: Accenture
+  slug: accenture
+  ats: direct
+  url: https://www.accenture.com/us-en/careers
+
+- name: Deloitte
+  slug: deloitte
+  ats: direct
+  url: https://jobs2.deloitte.com/us/en
+
+# ── Gemini output ──────────────────────────────────────────────────────
+
+- name: OpenAI
+  slug: openai
+  ats: ashby
+
+- name: Character.ai
+  slug: character
+  ats: ashby
+
+- name: ElevenLabs
+  slug: elevenlabs
+  ats: ashby
+
+- name: Tailscale
+  slug: tailscale
+  ats: greenhouse
+
+- name: Netlify
+  slug: netlify
+  ats: greenhouse
+
+- name: Robust Intelligence
+  slug: robustintelligence
+  ats: lever  # UNVERIFIED - ATS not auto-identified
+
+- name: Prisma
+  slug: prisma
+  ats: greenhouse
+
+- name: Grammarly
+  slug: grammarly
+  ats: greenhouse  # unverified (board empty 2026-06-15)
+
+- name: Runway
+  slug: runway
+  ats: ashby
+
+- name: Replit
+  slug: replit
+  ats: ashby
+
+- name: Suno
+  slug: suno
+  ats: ashby
+
+- name: Ideogram
+  slug: ideogram
+  ats: ashby
+
+- name: PostHog
+  slug: posthog
+  ats: ashby
+
+- name: Deel
+  slug: deel
+  ats: ashby
+
+- name: Airwallex
+  slug: airwallex
+  ats: ashby
+
+- name: Neo Financial
+  slug: neofinancial
+  ats: ashby
+
+- name: Deliveroo
+  slug: deliveroo
+  ats: ashby
+
+- name: Alan
+  slug: alan
+  ats: ashby
+
+- name: Aurora Solar
+  slug: aurorasolar
+  ats: ashby
+
+- name: Mercury
+  slug: mercury
+  ats: greenhouse
+
+- name: The New York Times
+  slug: thenewyorktimes
+  ats: greenhouse
+
+# ── Cursor output ──────────────────────────────────────────────────────
+
+- name: Cursor
+  slug: cursor
+  ats: ashby
+
+- name: Zapier
+  slug: zapier
+  ats: ashby
+
+- name: Harvey
+  slug: harvey
+  ats: ashby
+
+- name: Docker
+  slug: docker
+  ats: ashby
+
+- name: Crusoe
+  slug: crusoe
+  ats: ashby
+
+- name: Webflow
+  slug: webflow
+  ats: greenhouse
+
+- name: Remote
+  slug: remote
+  ats: greenhouse
+
+- name: Sierra
+  slug: sierra
+  ats: ashby
+
+- name: LangChain
+  slug: langchain
+  ats: ashby
+
+- name: Decagon
+  slug: decagon
+  ats: ashby
+
+- name: Gem
+  slug: gem
+  ats: gem
+
+- name: Letter AI
+  slug: letter-ai
+  ats: gem
+
+- name: Mission Cloud
+  slug: mission
+  ats: gem
+
+- name: Tropic
+  slug: tropic
+  ats: gem
+
+- name: FreshBooks
+  slug: freshbooks
+  ats: gem
+
+- name: 1password
+  slug: 1password
+  ats: ashby
+
+# ── Cursor output (batch 2) ──────────────────────────────────────────
+
+- name: xAI
+  slug: xai
+  ats: greenhouse
+
+- name: Handshake
+  slug: handshake
+  ats: ashby
+
+- name: Xero
+  slug: xero
+  ats: ashby
+
+- name: Lovable
+  slug: lovable
+  ats: ashby
+
+- name: Cognition
+  slug: cognition
+  ats: ashby
+
+- name: Fireworks AI
+  slug: fireworks-ai
+  ats: ashby
+
+- name: Poolside
+  slug: poolside
+  ats: ashby
+
+- name: Niva
+  slug: niva
+  ats: ashby
+
+# ── Claude Opus Output ──────────────────────────────────────────────────
+# All slugs below verified against the live ATS job-board API (200 + matching
+# company identity in the returned postings) on 2026-06-15.
+
+# AI / ML / Inference / Eval
+- name: Glean
+  slug: gleanwork
+  ats: greenhouse
+
+- name: Writer
+  slug: writer
+  ats: ashby
+
+- name: Cartesia
+  slug: cartesia
+  ats: ashby
+
+- name: Deepgram
+  slug: deepgram
+  ats: ashby
+
+- name: AssemblyAI
+  slug: assemblyai
+  ats: greenhouse
+
+- name: Roboflow
+  slug: roboflow
+  ats: ashby
+
+- name: Twelve Labs
+  slug: twelve-labs
+  ats: ashby
+
+- name: Synthesia
+  slug: synthesia
+  ats: ashby
+
+- name: Descript
+  slug: descript
+  ats: greenhouse
+
+- name: fal
+  slug: fal
+  ats: greenhouse
+
+- name: Mercor
+  slug: mercor
+  ats: ashby
+
+- name: Labelbox
+  slug: labelbox
+  ats: greenhouse
+
+- name: Snorkel AI
+  slug: snorkelai
+  ats: greenhouse
+
+- name: Lightning AI
+  slug: lightningai
+  ats: greenhouse
+
+- name: Cresta
+  slug: cresta
+  ats: greenhouse
+
+- name: Hebbia
+  slug: hebbia-ai
+  ats: ashby
+
+- name: Physical Intelligence
+  slug: physicalintelligence
+  ats: ashby
+
+- name: Figure AI
+  slug: figureai
+  ats: greenhouse
+
+- name: Vellum
+  slug: vellum
+  ats: ashby
+
+- name: Arize AI
+  slug: arizeai
+  ats: greenhouse
+
+- name: Comet
+  slug: comet
+  ats: greenhouse
+
+- name: Modular
+  slug: modular
+  ats: gem
+
+# AI agent / dev infra
+- name: Browserbase
+  slug: browserbase
+  ats: ashby
+
+- name: E2B
+  slug: e2b
+  ats: ashby
+
+- name: Clay
+  slug: claylabs
+  ats: ashby
+
+# Databases / Data Infrastructure
+- name: Pinecone
+  slug: pinecone
+  ats: ashby
+
+- name: Weaviate
+  slug: weaviate
+  ats: ashby
+
+- name: Chroma
+  slug: trychroma
+  ats: ashby
+
+- name: Zilliz
+  slug: zilliz
+  ats: lever
+
+- name: Hex
+  slug: hextechnologies
+  ats: greenhouse
+
+- name: Fivetran
+  slug: fivetran
+  ats: greenhouse
+
+- name: Hightouch
+  slug: hightouch
+  ats: greenhouse
+
+- name: Sigma Computing
+  slug: sigmacomputing
+  ats: greenhouse
+
+- name: Starburst
+  slug: starburst
+  ats: greenhouse
+
+- name: Dremio
+  slug: dremio
+  ats: greenhouse
+
+- name: Tinybird
+  slug: tinybird
+  ats: lever
+
+- name: MotherDuck
+  slug: motherduck
+  ats: ashby
+
+# Dev / Platform tools
+- name: Warp
+  slug: warp
+  ats: ashby
+
+- name: Coder
+  slug: coder
+  ats: ashby
+
+- name: Dagger
+  slug: dagger
+  ats: greenhouse
+
+- name: Mintlify
+  slug: mintlify
+  ats: ashby
+
+- name: Stainless
+  slug: stainlessapi
+  ats: ashby
+
+- name: Speakeasy
+  slug: speakeasy
+  ats: ashby
+
+- name: Inngest
+  slug: inngest
+  ats: ashby
+
+- name: Knock
+  slug: knock
+  ats: ashby
+
+- name: Svix
+  slug: svix
+  ats: ashby
+
+# Security
+- name: Chainguard
+  slug: chainguard
+  ats: greenhouse
+
+- name: Semgrep
+  slug: semgrep
+  ats: ashby
+
+- name: Tines
+  slug: tines
+  ats: greenhouse
+
+- name: Sysdig
+  slug: sysdig
+  ats: lever
+
+- name: Teleport
+  slug: teleport
+  ats: lever
+
+- name: Axonius
+  slug: axonius
+  ats: greenhouse
+
+- name: JumpCloud
+  slug: jumpcloud
+  ats: lever
+
+- name: StrongDM
+  slug: strongdm
+  ats: ashby
+
+- name: Socket
+  slug: socket
+  ats: ashby
+
+- name: Endor Labs
+  slug: endorlabs
+  ats: greenhouse
+
+- name: Secureframe
+  slug: secureframe
+  ats: lever
+
+- name: Thoropass
+  slug: thoropass
+  ats: greenhouse
+
+# Fintech
+- name: Modern Treasury
+  slug: moderntreasury
+  ats: ashby
+
+- name: Lithic
+  slug: lithic
+  ats: greenhouse
+
+- name: Persona
+  slug: persona
+  ats: ashby
+
+- name: Highnote
+  slug: highnote
+  ats: greenhouse
+
+- name: Sardine
+  slug: sardine
+  ats: ashby
+
+- name: Alloy
+  slug: alloy
+  ats: greenhouse
+
+- name: Middesk
+  slug: middesk
+  ats: ashby
+
+- name: Column
+  slug: column
+  ats: ashby
+
+# Healthcare Tech
+- name: Abridge
+  slug: abridge
+  ats: ashby
+
+# Sales / GTM
+- name: Gong
+  slug: gongio
+  ats: greenhouse
+
+- name: Outreach
+  slug: outreach
+  ats: lever
+
+- name: Salesloft
+  slug: salesloft
+  ats: greenhouse
+
+- name: Apollo.io
+  slug: apolloio
+  ats: greenhouse
+
+# ── SmartRecruiters ─────────────────────────────────────────────────────
+# Public Posting API: https://api.smartrecruiters.com/v1/companies/{slug}/postings
+# Slug = the company's SmartRecruiters identifier (case-insensitive). Verified
+# against the live API on 2026-06-15 (open postings in parens). Canva moved up
+# from the greenhouse list — it was mislabeled and is actually on SmartRecruiters.
+
+- name: Experian
+  slug: Experian
+  ats: smartrecruiters
+
+- name: NielsenIQ
+  slug: NielsenIQ
+  ats: smartrecruiters
+
+- name: Wise
+  slug: Wise
+  ats: smartrecruiters
+
+- name: Delivery Hero
+  slug: DeliveryHero
+  ats: smartrecruiters
+
+- name: Visa
+  slug: Visa
+  ats: smartrecruiters
+
+# ── Workday / Eightfold / Phenom ────────────────────────────────────────
+# Multi-field ATSes (no single slug). Verified live on 2026-06-15.
+#   Workday:   POST {tenant}.{dc}.myworkdayjobs.com/wday/cxs/{tenant}/{site}/jobs
+#   Eightfold: GET  {tenant}.eightfold.ai/api/apply/v2/jobs?domain={domain}
+#   Phenom:    POST {host}/widgets
+# Several existing entries were migrated here from `direct`/greenhouse:
+# NVIDIA, Micron, CrowdStrike, Workday (→ workday); NetApp (→ eightfold);
+# HPE (→ phenom). New companies below.
+
+- name: Red Hat
+  ats: workday
+  workday:
+    tenant: redhat
+    dc: wd5
+    site: jobs
+
+- name: Bayer
+  ats: eightfold
+  eightfold:
+    tenant: bayer
+    domain: bayer.com
+
+- name: Mastercard
+  ats: phenom
+  phenom:
+    host: careers.mastercard.com
+
+- name: Adobe
+  ats: phenom
+  phenom:
+    host: careers.adobe.com

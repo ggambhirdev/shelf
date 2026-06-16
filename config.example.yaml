@@ -1,0 +1,13 @@
+# config.example.yaml — copy to config.yaml and tweak.
+#   cp config.example.yaml config.yaml
+# These are the sane defaults; main.py falls back to them if a key is omitted.
+# See README.md for a description of each option.
+
+recency_days: 21           # only show postings from the last N days
+max_results_per_run: 200   # cap new postings written per run (highest relevance first)
+rate_limit_sleep: 0.5      # seconds between ATS requests (be polite)
+notify_webhook: ""         # Discord webhook URL; empty = disabled (not yet wired up)
+locations_filter: []       # case-insensitive location substrings to keep; empty = all
+us_locations_only: true    # drop clearly non-US locations (ambiguous ones are kept)
+skip_vc_boards: false      # set true to skip a16z/Sequoia/YC scraping
+skip_simplifyjobs: false   # set true to skip the SimplifyJobs GitHub fallback
