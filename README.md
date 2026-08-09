@@ -1,35 +1,51 @@
-# Internship Scraper
+# Shelf: an open source internship aggregator and finder
 
-Scrapes internship/co-op postings from multiple sources, filters them down to
-relevant SWE/infra-ish intern roles, deduplicates against previous runs, and
-writes a human-readable Markdown report plus a structured JSON backing store.
+Aggregates internship/co-op postings from ATS platform APIs and public job
+boards, filters them to the roles you actually care about, deduplicates
+against previous runs, and writes a Markdown report plus a structured JSON
+backing store.
+
+It's built to be run repeatedly: each run reports only what's *new* since the
+last one, so a daily run is a short list rather than the same few hundred
+postings again.
+
+It works by making automated HTTP requests to public, unauthenticated job
+endpoints on your behalf - mostly documented ATS APIs, plus a small amount of
+HTML parsing for the VC boards. It has built-in rate limiting and never
+touches anything behind a login. See [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
+for exactly what it does and doesn't do.
 
 Sources covered:
-- **Tier 1** — direct ATS APIs (per company from `companies.yaml`):
-  Greenhouse, Lever, Ashby, Gem, **SmartRecruiters, Workday, Eightfold, Phenom**
-- **Tier 2** — VC portfolio boards: a16z, Sequoia Capital, YC/WorkAtAStartup
-- **Tier 4** — SimplifyJobs GitHub repo fallback (community-maintained)
 
-Not yet implemented: Tier 3 direct/custom scrapers for bespoke career sites (HFT
-shops, big tech, national labs), and the unsupported ATSes iCIMS / Oracle
-Recruiting Cloud. See [scraper_spec.md](scraper_spec.md) for the full design
-spec, [ats-additions.md](ats-additions.md) for the per-ATS implementation notes,
-[discovery.md](discovery.md) for how to find a company's ATS and add it, and
-[not-found.md](not-found.md) for companies the pipeline can't yet reach.
+- **Tier 1**: direct ATS APIs, per company from `companies.yaml`:
+Greenhouse, Lever, Ashby, Gem, SmartRecruiters, Workday, Eightfold, Phenom
+- **Tier 2**: VC portfolio boards: a16z, Sequoia Capital, YC/WorkAtAStartup
+- **Tier 3**: SimplifyJobs GitHub repo (community-maintained)
 
-## Requirements
-
-- Python 3.10+
-- Dependencies in [requirements.txt](requirements.txt): `requests`, `pyyaml`,
-  `python-dateutil`, `rich`
+New companies found in Tier 2/3 postings can be auto-discovered from their
+apply URLs and appended to `companies.yaml`, so they get fetched directly on future runs. 
+That feature is opt-in via the `--discovery` flag.
 
 ## Setup
+
+Requires Python 3.10+.
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+pip install -e .
+cp config.example.yaml config.yaml
 ```
+
+Or with [uv](https://docs.astral.sh/uv/), which will use the checked-in
+`uv.lock`:
+
+```bash
+uv sync
+cp config.example.yaml config.yaml
+```
+
+
 
 ## Running
 
@@ -37,171 +53,120 @@ pip install -r requirements.txt
 python main.py
 ```
 
-This will:
+A progress bar and summary counts print to the terminal. Results land in
+`output/latest.md`.
 
-1. Scrape companies from `companies.yaml` via the Tier 1 ATS APIs
-   (Greenhouse/Lever/Ashby/Gem/SmartRecruiters/Workday/Eightfold/Phenom).
-2. Scrape VC portfolio boards: a16z, Sequoia, and YC's Work at a Startup.
-3. Fetch active listings from the SimplifyJobs GitHub repo.
-4. Filter to intern/co-op-looking roles, score by relevance, drop excluded titles.
-5. Apply the location filter and recency window from `config.yaml`.
-6. Compare against `state/seen.json` and keep only postings not seen before.
-7. Write the report to `output/latest.md` and `output/YYYY-MM-DD.md`, merge
-   the new postings into `output/all.json`, and update `state/seen.json`.
+Run only some tiers with `--tier`:
 
-A progress bar and summary counts are printed to the terminal as it runs.
+```bash
+python main.py --tier vc            # VC boards only (fast — no per-company ATS requests)
+python main.py --tier vc simplify   # skip the slow ATS scrape
+python main.py --tier ats           # ATS companies only
+```
+
+
+| Tier                  | Flag       | Sources                                                       |
+| --------------------- | ---------- | ------------------------------------------------------------- |
+| Tier 1 — direct ATS   | `ats`      | Companies in `companies.yaml` via Greenhouse/Lever/Ashby/etc. |
+| Tier 2 — VC boards    | `vc`       | a16z, Sequoia, YC/WorkAtAStartup                              |
+| Tier 3 — SimplifyJobs | `simplify` | Community-maintained GitHub listing                           |
+
+
+The `skip_vc_boards` and `skip_simplifyjobs` config flags apply on top of
+`--tier`. `--tier vc` does nothing if `skip_vc_boards: true`.
+
+
+| Flag                | What it does                                                                                                                                                                 |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `-t`, `--tier`      | Which tiers to run (default: all three)                                                                                                                                      |
+| `-c`, `--check-ats` | Write `output/ats-health.md` — companies that errored, returned zero jobs, or are unverified — and mark them `unresponsive: true` in `companies.yaml`. Needs the `ats` tier. |
+| `-d`, `--discovery` | Append newly-discovered companies from `vc`/`simplify` apply URLs to `companies.yaml`. Needs one of those tiers.                                                             |
+
+
+Both `--check-ats` and `--discovery` write to tracked files, so neither runs
+by default — a normal run leaves your working tree clean.
+
+### Scheduling
+
+A scheduled-run workflow is deliberately omitted from this repository, as filter configurations and seen postings are per-person.
+Run it on a cron job on your own machine, or add a private scheduled workflow in your own fork.
 
 ### Output
 
-- **`output/latest.md`** — the most recent run's report: new postings since
-  last time, grouped by relevance (High Relevance / Relevant / Other Intern
-  Roles), each with company, title, location, an apply link, and posting date.
-- **`output/YYYY-MM-DD.md`** — a dated archive copy of the same report.
-- **`output/all.json`** — the full structured backing store of every posting
-  ever seen (id, company, title, location, url, source, posted_date,
-  seen_date, relevance_score). Accumulates across runs, deduplicated by id.
-- **`state/seen.json`** — persistent hash store used for deduplication.
-  Commit this to the repo so dedup state carries across machines/CI runs.
+- `output/latest.md`: this run's new postings, grouped by relevance
+(High Relevance / Relevant / Other Intern Roles), each with company, title,
+location, apply link, and posting date.
+- `output/YYYY-MM-DD.md`: a dated archive copy of the same report.
+- `output/all.json`: every posting ever seen (id, company, title,
+location, url, source, posted_date, seen_date, relevance_score).
+Accumulates across runs, deduplicated by id.
+- `state/seen.json`: hash store used for deduplication.
+
+`output/` and `state/` are both your own results and thus gitignored. 
+A fresh clone treats every posting as new on its first run.
 
 ## Configuration (`config.yaml`)
 
-| Key | Default | Description |
-| --- | --- | --- |
-| `recency_days` | `21` | Only keep postings whose `posted_date` is within the last N days. Postings with no parseable date are kept. |
-| `max_results_per_run` | `200` | Cap on how many new postings are written per run (highest relevance score first). |
-| `rate_limit_sleep` | `0.5` | Seconds to sleep between ATS requests. |
-| `notify_webhook` | `""` | Discord webhook URL. Leave empty to disable. **Not yet wired up.** |
-| `locations_filter` | `[]` | Case-insensitive location substrings to keep (e.g. `["Remote", "New York", "CA"]`). Empty = all locations. |
-| `us_locations_only` | `true` | Drop postings whose location clearly indicates a non-US country/city (e.g. "Sydney, Australia", "Toronto, ON", "Bengaluru, India"). Ambiguous locations ("In-Office", "Remote", "") are kept — see `filters.is_us_or_remote_or_ambiguous`. |
-| `skip_vc_boards` | `false` | Set to `true` to skip Tier 2 VC board scraping. |
-| `skip_simplifyjobs` | `false` | Set to `true` to skip Tier 4 SimplifyJobs fetch. |
 
-## Source notes
+| Key                         | Default         | Description                                                                                                                                                                                     |
+| --------------------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `recency_days`              | `21`            | Only keep postings whose `posted_date` is within the last N days. Postings with no parseable date are kept.                                                                                     |
+| `max_results_per_run`       | `200`           | Cap on how many new postings are written per run (highest relevance score first).                                                                                                               |
+| `rate_limit_sleep`          | `0.5`           | Seconds to sleep between ATS requests.                                                                                                                                                          |
+| `skip_vc_boards`            | `false`         | Set to `true` to skip Tier 2 VC board scraping.                                                                                                                                                 |
+| `skip_simplifyjobs`         | `false`         | Set to `true` to skip Tier 3 SimplifyJobs fetch.                                                                                                                                                |
+| `simplifyjobs_listings_url` | Summer2026 repo | The SimplifyJobs `listings.json` to fetch. The repo changes each hiring cycle, so repoint this when the next one opens; empty = built-in default.                                               |
+| `max_workers`               | `40`            | Total thread pool size across all ATS scraping.                                                                                                                                                 |
+| `max_concurrent_per_ats`    | `3`             | Max simultaneous requests to any one ATS platform (e.g. all Greenhouse-hosted companies share this cap). See [ARCHITECTURE.md](ARCHITECTURE.md#concurrency-model-semaphore-bounded-network-io). |
 
-### a16z and Sequoia
-Both use the [Consider](https://consider.com) job board platform. The scraper
-loads a session cookie from the public page, then calls the private
-`/api-boards/search-jobs` endpoint with `internshipOnly: true`. No credentials
-required — the session is anonymous and expires per request.
 
-### YC / Work at a Startup
-Jobs are listed but **apply URLs require a WAAS account** (they redirect to
-`account.ycombinator.com/authenticate`). The listings are included for
-discovery; you need to log into [workatastartup.com](https://www.workatastartup.com)
-to apply. Posting dates are not exposed by the WAAS search API.
+Getting `429`s? Turn `max_concurrent_per_ats` down first — it throttles only
+the offending platform, not the whole run.
 
-### Khosla Ventures / Founders Fund
-Neither has an accessible job board. `jobs.khoslaventures.com` exists but
-uses the Getro platform, which requires API authentication. Founders Fund
-has no jobs page at all. Both are skipped.
+### Filters (`filters:` block)
 
-### SimplifyJobs
-Fetches `listings.json` from the
-[SimplifyJobs/Summer2026-Internships](https://github.com/SimplifyJobs/Summer2026-Internships)
-GitHub repo. When the next hiring cycle opens (Summer 2027 repo), update
-`LISTINGS_URL` in `scrapers/simplifyjobs.py`. The scraper filters to
-`active: true` entries with current/next-year terms.
+What counts as an intern/co-op role is hardcoded in `filters.py`, 
+as that's the premise of the project.
+ Which of those roles you want is not, and lives under
+`filters:`. Any key you omit falls back to the `DEFAULT_*` values in
+`filters.py`.
 
-## Adding companies
 
-Edit `companies.yaml`. **[discovery.md](discovery.md) is the full step-by-step
-runbook** for finding a company's ATS and wiring it in — including verification
-commands and common pitfalls (squatted boards, Workday site-ids, etc.). The
-short version:
+| Key                   | Default         | Description                                                                                                                                                                                                                                                                                                         |
+| --------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `exclude_title_terms` | seniority terms | Drop any title containing one of these **as a whole word**: `senior`, `staff`, `principal`, `lead`, `manager`, `director`, `vp`, `vice president`, `head of`, `executive`. Add function terms (`marketing`, `sales`, `finance`, …) to narrow further.                                                               |
+| `relevant_keywords`   | broad SWE set   | Each whole-word match adds 1 to a posting's `relevance_score`, which drives sort order and the report's relevance bands. Scoring never drops a posting: a score of 0 still appears under "Other Intern Roles".                                                                                                      |
+| `locations_filter`    | `[]`            | Case-insensitive location substrings to keep (e.g. `["Remote", "New York", "CA"]`). Empty = all locations.                                                                                                                                                                                                          |
+| `us_locations_only`   | `false`         | Drop postings whose location clearly indicates a non-US country/city (e.g. "Sydney, Australia", "Toronto, ON"). Ambiguous locations that don't indicate anything are kept. The country/city lists behind this are a hand-maintained heuristic, not a geo classifier; prefer `locations_filter` for non-US searches. |
 
-Single-slug ATSes need `name`, `slug`, `ats`:
-```yaml
-- name: Cloudflare
-  slug: cloudflare
-  ats: greenhouse        # greenhouse | lever | ashby | gem | smartrecruiters
-```
 
-Multi-field ATSes use a nested block keyed by the ATS name (no flat `slug`):
-```yaml
-- name: NVIDIA
-  ats: workday
-  workday: {tenant: nvidia, dc: wd5, site: NVIDIAExternalCareerSite}
-                                # site = internal CxS id, NOT the URL alias;
-                                # add host: myworkdaysite for *.myworkdaysite.com
+Matching for both term lists is case-insensitive and word-boundary based.
 
-- name: Bayer
-  ats: eightfold
-  eightfold: {tenant: bayer, domain: bayer.com}
+`[examples/infra.yaml](examples/infra.yaml)` is an example of a narrower profile tuned for
+US infrastructure/systems internships: it scores infra terms above general SWE
+and excludes non-engineering functions outright. Copy its `filters:` block
+over the one in your `config.yaml` to use it.
 
-- name: Mastercard
-  ats: phenom
-  phenom: {host: careers.mastercard.com}
-```
+## Documentation
 
-Unsupported ATS (iCIMS/Oracle/etc.) or a bespoke site → `ats: direct` with a
-`url:` and a comment naming the ATS. If you can't determine the ATS, keep a
-best-guess and append `# UNVERIFIED - ATS not auto-identified`.
 
-To find a slug for the simple ATSes:
-- Greenhouse: `https://boards.greenhouse.io/{slug}` (API: `boards-api.greenhouse.io/v1/boards/{slug}/jobs`)
-- Lever: `https://jobs.lever.co/{slug}`
-- Ashby: `https://jobs.ashbyhq.com/{slug}`
-- Gem: `https://jobs.gem.com/{slug}`
-- SmartRecruiters: `https://api.smartrecruiters.com/v1/companies/{slug}/postings` (case-insensitive)
+| Doc                                      | What's in it                                                          |
+| ---------------------------------------- | --------------------------------------------------------------------- |
+| [CONTRIBUTING.md](CONTRIBUTING.md)       | Adding companies, adding a new ATS, project scope, PR process         |
+| [ARCHITECTURE.md](ARCHITECTURE.md)       | Pipeline design: concurrency model, auto-discovery, filtering, output |
+| [docs/discovery.md](docs/discovery.md)   | Runbook: identify a company's ATS and wire it in                      |
+| [docs/ats-notes.md](docs/ats-notes.md)   | Per-platform endpoints, auth, date handling, gotchas                  |
+| [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Scraping scope and responsible use; community conduct                 |
 
-`load_companies()` in `main.py` only runs entries whose `ats` is in
-`ATS_SCRAPERS`; `direct` and unknown-ATS entries are loaded but skipped.
-**Always verify a slug returns the right company's jobs before committing it** —
-placeholder/squatted boards are common. Entries marked `# unverified` /
-`# UNVERIFIED` still need confirmation.
 
-## Project layout
 
-```
-companies.yaml           master company list (name, slug/nested config, ats)
-config.yaml              filters, limits, runtime settings
-discovery.md             runbook: find a company's ATS and add it
-ats-additions.md         per-ATS implementation notes (done + backlog)
-not-found.md             companies the pipeline can't yet reach
-scrapers/
-  greenhouse.py          Greenhouse JSON API (Tier 1)
-  lever.py               Lever JSON API (Tier 1)
-  ashby.py               Ashby JSON API (Tier 1)
-  gem.py                 Gem Job Board API (Tier 1)
-  smartrecruiters.py     SmartRecruiters Posting API (Tier 1)
-  workday.py             Workday CxS API — nested config; myworkdayjobs + myworkdaysite (Tier 1)
-  eightfold.py           Eightfold Career Hub API — nested config (Tier 1)
-  phenom.py              Phenom /widgets API — nested config (Tier 1)
-  vc_boards.py           a16z, Sequoia, YC portfolio boards (Tier 2)
-  simplifyjobs.py        SimplifyJobs GitHub fallback (Tier 4)
-filters.py               intern/co-op detection, exclusions, relevance scoring
-dedup.py                 hash-based deduplication across runs
-output.py                markdown + JSON writer
-main.py                  orchestrator — runs all scrapers, filters, dedupes, writes output
-state/
-  seen.json              persistent store of seen posting hashes
-output/
-  latest.md              most recent run
-  YYYY-MM-DD.md          dated archive per run
-  all.json               full structured backing store
-```
 
-## Automating with GitHub Actions
+## Contributing
 
-See the sample workflow in [scraper_spec.md](scraper_spec.md#deployment) for
-running this on a schedule (e.g. weekday mornings) and committing results back
-to the repo automatically.
+Adding companies to `companies.yaml` needs no Python and is the most useful
+thing you can do here. See [CONTRIBUTING.md](CONTRIBUTING.md) for more information.
 
-## Notes
+## License
 
-- A company returning a 404 (bad/changed slug) is skipped silently — verify
-  the slug against the URL patterns above and fix it in `companies.yaml`.
-- `scraper_spec.md` documents the Ashby endpoint as a `POST` with a JSON
-  body; the live API actually wants a plain `GET` with
-  `?includeCompensation=false` — `scrapers/ashby.py` uses the working form.
-- **Intern detection** (`filters.is_intern_role`) is word-boundary based, so
-  titles like "International"/"Internal"/"Internet" are correctly *not* treated
-  as intern roles while "Intern(s)", "Internship", "Co-op", "New Grad", and
-  "Summer Associate" still match.
-- **Workday/Eightfold/Phenom quirks** (see `ats-additions.md` / `discovery.md`):
-  Workday needs a browser User-Agent, its `site` differs from the URL alias
-  (wrong site → 403), and list dates are relative (approximated); Eightfold
-  caps page size at 10 and a few tenants return empty from the apply API;
-  Phenom's `/widgets` host must be verified to actually return jobs.
-- Each ATS scraper bounds its own work with a `MAX_PAGES` cap, so a single
-  high-volume enterprise tenant can't blow up a run.
+[Apache License 2.0](LICENSE). See [NOTICE](NOTICE) for attribution
+requirements.

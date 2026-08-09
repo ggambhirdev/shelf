@@ -1,0 +1,100 @@
+name: CI
+
+# Runs on every push to main and every PR. No network access is needed —
+# the whole suite is pure functions plus companies.yaml validation — so this
+# is fast and can't go red because an ATS endpoint had a bad day.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 3.10 is the floor declared in pyproject.toml; test it and current.
+        python-version: ['3.10', '3.12']
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e '.[dev]'
+
+      - name: Compile check
+        run: python -m compileall -q main.py filters.py dedup.py output.py discover.py scrapers scripts
+
+      - name: Run tests
+        run: pytest -v
+
+  config-examples:
+    # The example configs are what a new user copies. If one stops parsing or
+    # stops matching what filters.py expects, the first-run experience breaks
+    # and nothing else in the suite would catch it.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+
+      - name: Validate example configs
+        run: |
+          python - <<'PY'
+          import sys
+          import yaml
+          import filters
+
+          expected = {
+              'exclude_title_terms', 'relevant_keywords',
+              'locations_filter', 'us_locations_only',
+          }
+          failed = False
+
+          for path in ('config.example.yaml', 'examples/infra.yaml'):
+              with open(path) as fh:
+                  cfg = yaml.safe_load(fh) or {}
+              block = cfg.get('filters')
+              if block is None:
+                  print(f"::error file={path}::missing `filters:` block")
+                  failed = True
+                  continue
+              unknown = set(block) - expected
+              if unknown:
+                  print(f"::error file={path}::unknown filter keys: {sorted(unknown)}")
+                  failed = True
+              resolved = filters.resolve_filters(block)
+              # Must survive compilation — catches an unbalanced quote or a
+              # term list that isn't a list of strings.
+              filters.filter_postings(
+                  [{'title': 'Software Engineering Intern', 'location': 'Austin, TX'}],
+                  block,
+              )
+              print(f"ok  {path}: {len(resolved['exclude_title_terms'])} exclude terms, "
+                    f"{len(resolved['relevant_keywords'])} keywords")
+
+          sys.exit(1 if failed else 0)
+          PY

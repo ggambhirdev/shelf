@@ -17,13 +17,19 @@ from dateutil import parser as date_parser
 
 from . import USER_AGENT
 
+# Hard ceiling on pagination requests per board, matching the other scrapers.
+# The loop below already exits on `from_idx >= total`; this bounds it even if
+# the API reports a bogus total or keeps returning pages.
+MAX_PAGES = 20
+
 
 def _consider_fetch(page_url: str, api_base: str, board_id: str, source: str) -> list[dict]:
     """Fetch internship postings from a Consider-powered VC job board.
 
     Consider boards embed a session cookie and CSRF token in the initial HTML.
     Jobs are loaded via a POST to /api-boards/search-jobs with internshipOnly=true.
-    The API paginates via meta.from; we loop until from >= total.
+    The API paginates via meta.from; we loop until from >= total, capped at
+    MAX_PAGES requests.
     """
     PAGE_SIZE = 100
 
@@ -60,7 +66,7 @@ def _consider_fetch(page_url: str, api_base: str, board_id: str, source: str) ->
     all_jobs = []
     from_idx = 0
 
-    while True:
+    for _ in range(MAX_PAGES):
         body = {
             "meta": {"size": PAGE_SIZE, "from": from_idx},
             "board": {"id": board_id, "isParent": True},

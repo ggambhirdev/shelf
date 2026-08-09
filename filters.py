@@ -1,5 +1,13 @@
-"""Intern/co-op detection, keyword matching, and exclusions."""
+"""Intern/co-op detection, keyword matching, and exclusions.
+
+Intern detection is the one hardcoded rule here: it defines what this
+project is. Everything else (which titles to exclude, which keywords
+count as relevant, how to filter locations) is configurable via the
+`filters:` block in `config.yaml`; the defaults below are deliberately
+broad. See `examples/infra.yaml` for a narrower, infra-focused profile.
+"""
 import re
+from functools import lru_cache
 
 # Intern/co-op/student role detection.
 #
@@ -22,22 +30,70 @@ INTERN_PATTERNS = [
 ]
 _INTERN_RE = re.compile(r'\b(?:' + '|'.join(INTERN_PATTERNS) + r')\b', re.IGNORECASE)
 
-EXCLUDE_TITLE_TERMS = [
+# ── Configurable defaults ────────────────────────────────────────────────
+#
+# These are the shipped defaults, overridable per-key from the `filters:`
+# block in config.yaml. They are intentionally generic: seniority-based
+# exclusions only, and a broad software-engineering keyword set. Narrow
+# them in your own config rather than editing this file - see
+# `examples/infra.yaml`.
+
+# Titles to drop outright. Defaults cover seniority/leadership levels an
+# intern search should never surface. Add function-based terms (marketing,
+# sales, finance, ...) in your own config if you want a narrower search.
+DEFAULT_EXCLUDE_TITLE_TERMS = [
     'senior', 'staff', 'principal', 'lead', 'manager',
-    'director', 'vp ', 'vice president', 'head of',
-    'marketing', 'sales', 'recruiter', 'hr ', 'legal',
-    'finance', 'accounting', 'counsel', 'executive',
+    'director', 'vp', 'vice president', 'head of', 'executive',
 ]
 
-RELEVANT_KEYWORDS = [
-    # infra / systems
-    'infrastructure', 'systems', 'network', 'platform',
-    'backend', 'distributed', 'kernel', 'cloud', 'reliability',
-    'sre', 'performance', 'low-latency', 'storage',
-    # general SWE — don't miss broad roles at target companies
-    'software', 'engineering', 'developer', 'data',
-    'security', 'compiler', 'runtime', 'embedded',
+# Keywords that raise a posting's relevance score (one point each). Used
+# only for ranking and for grouping the markdown report into bands: a
+# score of 0 does not drop a posting.
+DEFAULT_RELEVANT_KEYWORDS = [
+    'software', 'engineer', 'engineering', 'developer', 'computer science',
+    'data', 'machine learning', 'ai', 'security', 'systems', 'platform',
+    'backend', 'frontend', 'full stack', 'web', 'mobile', 'cloud',
+    'research', 'analytics', 'qa', 'test',
 ]
+
+DEFAULT_LOCATIONS_FILTER: list[str] = []
+DEFAULT_US_LOCATIONS_ONLY = False
+
+
+def _bounded(term: str) -> str:
+    """Wrap one escaped term in boundary assertions that fit its edges.
+
+    A plain `\\b` on both sides is wrong for terms that start or end with a
+    non-word character: `\\bc\\+\\+\\b` never matches "C++ Intern", because
+    `\\b` after "+" requires an adjacent word character and the next char is
+    a space. Terms like "c++", "c#", and ".net" would silently never fire.
+
+    So pick the assertion per edge: `\\b` where the term's own edge is a word
+    character, and a lookaround where it isn't.
+    """
+    escaped = re.escape(term)
+    left = r'\b' if term[0].isalnum() or term[0] == '_' else r'(?<!\w)'
+    right = r'\b' if term[-1].isalnum() or term[-1] == '_' else r'(?!\w)'
+    return f'{left}{escaped}{right}'
+
+
+@lru_cache(maxsize=None)
+def _term_regex(terms: tuple[str, ...]) -> re.Pattern | None:
+    """Compile terms into one case-insensitive word-boundary regex.
+
+    Word boundaries, not substring `in` checks. 
+    Terms are escaped, so callers can pass plain strings 
+    like "low-latency" or "c++" without regex knowledge.
+
+    Cached because this is called once per posting per run.
+    """
+    cleaned = [t.strip() for t in terms if t and t.strip()]
+    if not cleaned:
+        return None
+    return re.compile(
+        '|'.join(_bounded(t) for t in cleaned),
+        re.IGNORECASE,
+    )
 
 
 def is_intern_role(title: str, employment_type: str = '', commitment: str = '') -> bool:
@@ -45,14 +101,20 @@ def is_intern_role(title: str, employment_type: str = '', commitment: str = '') 
     return _INTERN_RE.search(combined) is not None
 
 
-def is_excluded(title: str) -> bool:
-    title_lower = title.lower()
-    return any(t in title_lower for t in EXCLUDE_TITLE_TERMS)
+def is_excluded(title: str, exclude_terms: list[str] | None = None) -> bool:
+    """True if the title contains an excluded term as a whole word."""
+    terms = DEFAULT_EXCLUDE_TITLE_TERMS if exclude_terms is None else exclude_terms
+    pattern = _term_regex(tuple(terms))
+    return pattern is not None and pattern.search(title or '') is not None
 
 
-def relevance_score(title: str) -> int:
-    title_lower = title.lower()
-    return sum(1 for k in RELEVANT_KEYWORDS if k in title_lower)
+def relevance_score(title: str, relevant_keywords: list[str] | None = None) -> int:
+    """Count how many relevant keywords appear as whole words in the title."""
+    keywords = DEFAULT_RELEVANT_KEYWORDS if relevant_keywords is None else relevant_keywords
+    pattern = _term_regex(tuple(keywords))
+    if pattern is None:
+        return 0
+    return len({m.group(0).lower() for m in pattern.finditer(title or '')})
 
 
 def matches_location(location: str, locations_filter: list[str]) -> bool:
@@ -70,10 +132,17 @@ def matches_location(location: str, locations_filter: list[str]) -> bool:
 
 # ── US / Remote location filter ──────────────────────────────────────────
 #
+# OFF by default (`filters.us_locations_only: false`) — this project is not
+# US-only. Opt in from config.yaml if you want a US-focused search.
+#
 # Goal: drop postings that are clearly *not* US-based or remote, while
-# keeping anything ambiguous (e.g. "In-Office", "Remote", "" — these give
+# keeping anything ambiguous (e.g. "In-Office", "Remote", "": these give
 # no signal either way, and a location-less posting is more useful shown
 # than silently dropped).
+#
+# Caveat: the country/city term lists below are hand-maintained and far
+# from exhaustive. They are a heuristic for a US-centric search, not a
+# reliable geo classifier. For non-US searches prefer `locations_filter`.
 #
 # Strategy: look for an explicit US signal first (state name, state
 # abbreviation in a ", XX" position, "United States"/"USA"). If found, keep.
@@ -140,7 +209,7 @@ NON_US_COUNTRY_CODES = {
     'hkg',
 }
 
-# Canadian province abbreviations — distinct from US state abbreviations,
+# Canadian province abbreviations - distinct from US state abbreviations,
 # so a ", ON" or ", BC" suffix is an unambiguous non-US signal.
 CANADIAN_PROVINCE_ABBREVS = {
     'AB', 'BC', 'MB', 'NB', 'NL', 'NS', 'ON', 'PE', 'QC', 'SK', 'YT', 'NT', 'NU',
@@ -162,7 +231,7 @@ def is_us_or_remote_or_ambiguous(location: str) -> bool:
     """True if location is US-based, remote, or gives no clear country signal.
 
     Only returns False when the location clearly indicates a non-US
-    country or city — e.g. "Sydney, Australia", "Toronto, ON",
+    country or city: e.g. "Sydney, Australia", "Toronto, ON",
     "Dublin, Ireland", "Bengaluru, India". Ambiguous values like
     "In-Office", "Remote", or "" are kept.
     """
@@ -191,23 +260,42 @@ def is_us_or_remote_or_ambiguous(location: str) -> bool:
     return True
 
 
-def filter_postings(
-    postings: list[dict],
-    locations_filter: list[str] | None = None,
-    us_locations_only: bool = True,
-) -> list[dict]:
+def resolve_filters(filters_config: dict | None = None) -> dict:
+    """Merge a config `filters:` block over the shipped defaults.
+
+    Every key is optional; anything omitted falls back to the DEFAULT_*
+    values above. Returns a dict with all four keys always present.
+    """
+    cfg = filters_config or {}
+    return {
+        'exclude_title_terms': cfg.get('exclude_title_terms', DEFAULT_EXCLUDE_TITLE_TERMS),
+        'relevant_keywords': cfg.get('relevant_keywords', DEFAULT_RELEVANT_KEYWORDS),
+        'locations_filter': cfg.get('locations_filter', DEFAULT_LOCATIONS_FILTER),
+        'us_locations_only': cfg.get('us_locations_only', DEFAULT_US_LOCATIONS_ONLY),
+    }
+
+
+def filter_postings(postings: list[dict], filters_config: dict | None = None) -> list[dict]:
     """Apply intern detection, title exclusions, location filters, and scoring.
 
     Returns only postings that look like intern/co-op roles, are not
     excluded by title, and pass the location filters — each annotated
     with a relevance_score for ranking.
 
-    `locations_filter` is an optional substring allowlist (from
-    config.yaml). `us_locations_only`, when true, additionally drops
-    postings whose location clearly indicates a non-US country or city
-    (see `is_us_or_remote_or_ambiguous`); ambiguous locations are kept.
+    `filters_config` is the `filters:` block from config.yaml; omitted
+    keys fall back to the module defaults. Supported keys:
+
+      exclude_title_terms  drop titles containing any of these whole words
+      relevant_keywords    each whole-word match adds 1 to relevance_score
+      locations_filter     substring allowlist; empty list = all locations
+      us_locations_only    drop clearly non-US locations (ambiguous kept)
     """
-    locations_filter = locations_filter or []
+    resolved = resolve_filters(filters_config)
+    exclude_terms = resolved['exclude_title_terms']
+    keywords = resolved['relevant_keywords']
+    locations_filter = resolved['locations_filter'] or []
+    us_locations_only = resolved['us_locations_only']
+
     results = []
     for posting in postings:
         title = posting.get('title', '')
@@ -217,7 +305,7 @@ def filter_postings(
 
         if not is_intern_role(title, employment_type, commitment):
             continue
-        if is_excluded(title):
+        if is_excluded(title, exclude_terms):
             continue
         if not matches_location(location, locations_filter):
             continue
@@ -225,7 +313,7 @@ def filter_postings(
             continue
 
         posting = dict(posting)
-        posting['relevance_score'] = relevance_score(title)
+        posting['relevance_score'] = relevance_score(title, keywords)
         results.append(posting)
 
     return results

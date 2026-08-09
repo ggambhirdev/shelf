@@ -1,4 +1,4 @@
-# config.example.yaml — copy to config.yaml and tweak.
+# config.example.yaml: copy to config.yaml and tweak.
 #   cp config.example.yaml config.yaml
 # These are the sane defaults; main.py falls back to them if a key is omitted.
 # See README.md for a description of each option.
@@ -7,7 +7,76 @@ recency_days: 21           # only show postings from the last N days
 max_results_per_run: 200   # cap new postings written per run (highest relevance first)
 rate_limit_sleep: 0.5      # seconds between ATS requests (be polite)
 notify_webhook: ""         # Discord webhook URL; empty = disabled (not yet wired up)
-locations_filter: []       # case-insensitive location substrings to keep; empty = all
-us_locations_only: true    # drop clearly non-US locations (ambiguous ones are kept)
 skip_vc_boards: false      # set true to skip a16z/Sequoia/YC scraping
 skip_simplifyjobs: false   # set true to skip the SimplifyJobs GitHub fallback
+
+# The SimplifyJobs repo changes each hiring cycle (Summer2026-Internships →
+# Summer2027-Internships → ...). Point this at the current one when the next
+# cycle opens; leave empty to use the built-in default (Summer2026).
+simplifyjobs_listings_url: "https://raw.githubusercontent.com/SimplifyJobs/Summer2026-Internships/refs/heads/dev/.github/scripts/listings.json"
+max_workers: 40            # total thread pool size
+max_concurrent_per_ats: 3  # max simultaneous requests to any one ATS endpoint; lower if you get 429s
+
+# ── Filters ───────────────────────────────────────────────────────────────
+# What counts as an intern/co-op role is hardcoded in filters.py.
+# Everything below is yours to tune. Any key you
+# omit falls back to the DEFAULT_* values in filters.py.
+#
+# Example: for a narrower, infra/systems-focused search, copy the filters: block
+# from examples/infra.yaml over this one.
+filters:
+
+  # Drop any title containing one of these as a whole word. Matching is
+  # case-insensitive and word-boundary based, so "lead" will not fire on
+  # "Leadership" and "sales" will not fire on "Salesforce".
+  #
+  # Defaults are seniority terms only. If you only care about one function,
+  # add terms like `marketing`, `sales`, `finance`, `legal`, `recruiter`.
+  exclude_title_terms:
+    - senior
+    - staff
+    - principal
+    - lead
+    - manager
+    - director
+    - vp
+    - vice president
+    - head of
+    - executive
+
+  # Each whole-word match adds 1 to a posting's relevance_score, which
+  # controls sort order and the report's High Relevance / Relevant / Other
+  # bands. Scoring never drops a posting — a score of 0 still shows up.
+  relevant_keywords:
+    - software
+    - engineer
+    - engineering
+    - developer
+    - computer science
+    - data
+    - machine learning
+    - ai
+    - security
+    - systems
+    - platform
+    - backend
+    - frontend
+    - full stack
+    - web
+    - mobile
+    - cloud
+    - research
+    - analytics
+    - qa
+    - test
+
+  # Case-insensitive location substrings to keep, e.g. ["Remote", "New York", "CA"].
+  # Empty list = keep every location.
+  locations_filter: []
+
+  # Drop postings whose location clearly indicates a non-US country or city
+  # (e.g. "Sydney, Australia", "Toronto, ON"). Ambiguous values ("Remote",
+  # "In-Office", "") are always kept. Off by default; the underlying country
+  # and city lists are a hand-maintained heuristic, not a geo classifier —
+  # prefer locations_filter for non-US searches.
+  us_locations_only: false

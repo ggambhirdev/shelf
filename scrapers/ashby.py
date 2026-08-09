@@ -2,9 +2,9 @@
 
 GET https://api.ashbyhq.com/posting-api/job-board/{slug}?includeCompensation=false
 
-Note: scraper_spec.md describes this as a POST with a JSON body, but the
-live API rejects that with 401 Unauthorized — it's actually a plain GET
-with the flag passed as a query parameter (verified against the live API).
+Note: this endpoint is sometimes documented as a POST with a JSON body,
+but the live API rejects that with 401 Unauthorized — it's actually a
+plain GET with the flag passed as a query parameter.
 """
 import requests
 from dateutil import parser as date_parser

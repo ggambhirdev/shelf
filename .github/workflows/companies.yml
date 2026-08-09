@@ -1,0 +1,86 @@
+name: Companies
+
+# Adding companies is the most common contribution and the one least likely
+# to come from someone who ran the pipeline locally, so it gets its own
+# checks. Only runs when companies.yaml actually changed.
+on:
+  pull_request:
+    paths:
+      - 'companies.yaml'
+      - 'scripts/validate_companies.py'
+      - 'scripts/check_changed_companies.py'
+  push:
+    branches: [main]
+    paths:
+      - 'companies.yaml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: companies-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate schema
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pyyaml
+
+      - name: Validate companies.yaml
+        run: python scripts/validate_companies.py
+
+  live-check:
+    name: Live-check changed entries
+    needs: validate
+    runs-on: ubuntu-latest
+    # Informational only. ATS endpoints go down, rate-limit, and change
+    # shape without notice; none of that should block a merge. The job
+    # exists to put job counts in front of a reviewer, not to gate.
+    continue-on-error: true
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Need history to diff against the base branch.
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+
+      - name: Fetch changed companies
+        id: check
+        run: |
+          git fetch origin ${{ github.base_ref }} --depth=1
+          python scripts/check_changed_companies.py \
+            --base origin/${{ github.base_ref }} | tee /tmp/report.md
+
+      - name: Post results to the job summary
+        if: always()
+        run: |
+          {
+            echo "## Live check — changed companies"
+            echo
+            cat /tmp/report.md
+            echo
+            echo "_Informational. A zero count can mean the company has no "
+            echo "open roles right now, or that the slug points somewhere wrong._"
+          } >> "$GITHUB_STEP_SUMMARY"

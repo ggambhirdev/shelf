@@ -1,4 +1,4 @@
-# Discovery runbook — adding companies to the scraper
+# Discovery runbook — adding companies
 
 A step-by-step guide for an agent (or human) to take a company name and either
 **wire it into `companies.yaml`** with the correct ATS, or **classify it** as
@@ -212,12 +212,12 @@ nothing resolves / SPA, can't tell                           → keep guess + "#
    python3 -c "import main; from main import ATS_SCRAPERS as A; \
      c=[x for x in main.load_companies() if x['name']=='<NAME>'][0]; print(len(A[c['ats']](c)),'jobs')"
    ```
-2. If you wired a previously not-found / direct company, remove it from the
-   relevant table in `not-found.md` (and from its `# UNVERIFIED` flag).
+2. If you resolved a company that was previously `direct` or `# UNVERIFIED`,
+   update its entry in `companies.yaml` and drop the flag.
 3. For a brand-new ATS platform, you'd also add a `scrapers/<ats>.py` (copy an
    existing one — they're ~60–90 lines), register it in `main.py`
    (`ATS_SCRAPERS`, the import, and `source_labels`), then document it in
-   `ats-additions.md`.
+   [ats-notes.md](ats-notes.md).
 
 ## 8. Common pitfalls recap
 - Placeholder/squatted boards — always verify company name **and** job count.

@@ -1,13 +1,29 @@
-# companies.yaml
-# Format: name, slug, ats, [url if ats: direct]
-# ATS options: greenhouse, lever, ashby, gem, smartrecruiters, direct
-# Slugs marked # unverified need confirmation before first run:
+# companies.yaml — the master company list (Tier 1).
+#
+# ATS options:
+#   single-slug     greenhouse, lever, ashby, gem, smartrecruiters
+#   nested config   workday, eightfold, phenom
+#   unsupported     direct  (tracked for reference, never scraped)
+#
+# Single-slug entries need `name`, `slug`, `ats`. Nested-config entries use a
+# block keyed by the ATS name instead of a flat `slug`, e.g.
+#   workday:   {tenant: nvidia, dc: wd5, site: NVIDIAExternalCareerSite}
+#   eightfold: {tenant: bayer, domain: bayer.com}
+#   phenom:    {host: careers.mastercard.com}
+#
+# Verify a slug returns the *right* company's jobs before adding it —
+# placeholder and squatted boards are common:
 #   Greenhouse: https://boards.greenhouse.io/{slug}
 #   Lever:      https://jobs.lever.co/{slug}
 #   Ashby:      https://jobs.ashbyhq.com/{slug}
 #   Gem:        https://jobs.gem.com/{slug}
 #   Gem API:    https://api.gem.com/job_board/v0/{slug}/job_posts/
-# Contributing: add entries here and open a PR, or share the Google Sheet link
+#
+# Entries marked `# UNVERIFIED` still need confirmation; `unresponsive: true`
+# is set automatically by `python main.py --check-ats`.
+#
+# Contributing: see CONTRIBUTING.md, and discovery.md for the full runbook on
+# identifying a company's ATS.
 
 # ── Cloud / Infrastructure ────────────────────────────────────────────────────
 
@@ -19,17 +35,9 @@
   slug: fastly
   ats: greenhouse
 
-- name: DigitalOcean
-  slug: digitalocean
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
-
 - name: CoreWeave
   slug: coreweave
   ats: greenhouse
-
-- name: Fly.io
-  slug: fly-io
-  ats: ashby  # UNVERIFIED - ATS not auto-identified
 
 - name: Railway
   slug: railway
@@ -55,42 +63,6 @@
   slug: togetherai
   ats: greenhouse
 
-- name: Replicate
-  slug: replicate
-  ats: ashby  # UNVERIFIED - ATS not auto-identified
-
-- name: OVHcloud
-  slug: ovhcloud
-  ats: direct
-  url: https://careers.ovhcloud.com/
-
-- name: Rackspace
-  slug: rackspace
-  ats: direct
-  url: https://jobs.rackspace.com/
-
-- name: Equinix
-  slug: equinix
-  ats: direct
-  url: https://careers.equinix.com/
-
-# ── Networking / CDN ──────────────────────────────────────────────────────────
-
-- name: Akamai
-  slug: akamai
-  ats: direct
-  url: https://careers.akamai.com/careers
-
-- name: Arista Networks
-  slug: arista
-  ats: direct
-  url: https://www.arista.com/en/careers
-
-- name: Juniper Networks
-  slug: juniper
-  ats: direct
-  url: https://careers.juniper.net
-
 - name: Palo Alto Networks
   ats: workday
   workday:
@@ -106,60 +78,6 @@
   slug: illumio
   ats: ashby
 
-- name: Isovalent
-  slug: isovalent
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
-
-- name: F5 Networks
-  slug: f5
-  ats: direct
-  url: https://f5.com/company/careers
-
-- name: Fortinet
-  slug: fortinet
-  ats: direct
-  url: https://www.fortinet.com/corporate/careers
-
-- name: A10 Networks
-  slug: a10networks
-  ats: greenhouse  # UNVERIFIED - Workday osv-a10networks.wd5, site id unconfirmed
-
-- name: Ciena
-  slug: ciena
-  ats: direct
-  url: https://careers.ciena.com/
-
-- name: Calix
-  slug: calix
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
-
-- name: Viavi Solutions
-  slug: viavi
-  ats: direct
-  url: https://www.viavisolutions.com/en-us/careers
-
-- name: Zayo
-  slug: zayo
-  ats: direct
-  url: https://www.zayo.com/careers/
-
-- name: Lumen Technologies
-  slug: lumen
-  ats: direct
-  url: https://jobs.lumen.com/
-
-- name: GTT Communications
-  slug: gtt
-  ats: direct
-  url: https://www.gtt.net/us-en/careers
-
-- name: Cogent Communications
-  slug: cogent
-  ats: direct
-  url: https://www.cogentco.com/en/about-cogent/careers
-
-# ── Semiconductor / Hardware ──────────────────────────────────────────────────
-
 - name: NVIDIA
   ats: workday
   workday:
@@ -167,67 +85,9 @@
     dc: wd5
     site: NVIDIAExternalCareerSite
 
-- name: Intel
-  slug: intel
-  ats: direct
-  url: https://jobs.intel.com/en/search-jobs/Intern
-
-- name: AMD
-  slug: amd
-  ats: direct
-  url: https://careers.amd.com/careers-home/jobs?keywords=intern
-
-- name: Qualcomm
-  slug: qualcomm
-  ats: direct
-  url: https://careers.qualcomm.com/careers/search?keywords=intern
-
-- name: Broadcom
-  slug: broadcom
-  ats: direct
-  url: https://careers.broadcom.com/
-
-- name: Marvell Technology
-  slug: marvell
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
-
-- name: Arm
-  slug: arm
-  ats: direct  # iCIMS (unsupported ATS)
-  url: https://careers.arm.com
-
-- name: Cadence Design Systems
-  slug: cadence
-  ats: direct
-  url: https://cadence.com/en_US/home/company/careers.html
-
-- name: Synopsys
-  slug: synopsys
-  ats: direct
-  url: https://careers.synopsys.com/
-
-- name: Texas Instruments
-  slug: ti
-  ats: direct
-  url: https://careers.ti.com/
-
-- name: Microchip Technology
-  slug: microchip
-  ats: direct
-  url: https://careers.microchip.com/
-
 - name: Lattice Semiconductor
-  slug: lattice
-  ats: greenhouse
-
-- name: Silicon Labs
-  slug: silabs
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
-
-- name: Nordic Semiconductor
-  slug: nordic
-  ats: direct
-  url: https://www.nordicsemi.com/About-us/Careers
+  ats: direct  # iCIMS (careers-latticesemi.icims.com)
+  url: https://www.latticesemi.com/en/About/Jobs
 
 - name: Micron Technology
   ats: workday
@@ -235,16 +95,6 @@
     tenant: micron
     dc: wd1
     site: External
-
-- name: Western Digital
-  slug: westerndigital
-  ats: direct
-  url: https://jobs.westerndigital.com/
-
-- name: Seagate
-  slug: seagate
-  ats: direct
-  url: https://careers.seagate.com/
 
 - name: Tenstorrent
   slug: tenstorrent
@@ -254,13 +104,6 @@
   slug: etched
   ats: ashby
 
-- name: Cerebras
-  slug: cerebras-systems
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
-
-- name: SambaNova Systems
-  slug: sambanova
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
 
 # ── Observability / DevOps / Platform ────────────────────────────────────────
 
@@ -288,22 +131,9 @@
   slug: newrelic
   ats: greenhouse
 
-- name: Chronosphere
-  slug: chronosphere
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
-
 - name: Cribl
   slug: cribl
   ats: greenhouse
-
-- name: Dynatrace
-  slug: dynatrace
-  ats: direct
-  url: https://careers.dynatrace.com/
-
-- name: Harness
-  slug: harness
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
 
 - name: Buildkite
   slug: buildkite
@@ -325,14 +155,6 @@
   slug: doppler
   ats: ashby
 
-- name: HashiCorp
-  slug: hashicorp
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
-
-- name: Pulumi
-  slug: pulumi
-  ats: lever  # UNVERIFIED - ATS not auto-identified
-
 - name: Temporal
   slug: temporal
   ats: ashby
@@ -345,18 +167,6 @@
   slug: kong
   ats: ashby
 
-- name: Atlassian
-  slug: atlassian
-  ats: direct
-  url: https://www.atlassian.com/company/careers
-
-- name: GitHub
-  slug: github
-  ats: direct
-  url: https://github.com/about/careers
-
-# ── Databases / Data Infrastructure ──────────────────────────────────────────
-
 - name: Databricks
   slug: databricks
   ats: greenhouse
@@ -364,10 +174,6 @@
 - name: Snowflake
   slug: snowflake
   ats: ashby
-
-- name: CockroachDB
-  slug: cockroachdb
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
 
 - name: PlanetScale
   slug: planetscale
@@ -377,17 +183,9 @@
   slug: neon
   ats: ashby
 
-- name: Turso
-  slug: turso
-  ats: ashby  # UNVERIFIED - ATS not auto-identified
-
 - name: SingleStore
   slug: singlestore
   ats: greenhouse
-
-- name: Firebolt
-  slug: firebolt
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
 
 - name: ClickHouse
   slug: clickhouse
@@ -409,10 +207,6 @@
   slug: imply
   ats: greenhouse
 
-- name: StarTree
-  slug: startree
-  ats: greenhouse
-
 - name: YugabyteDB
   slug: yugabyte
   ats: greenhouse
@@ -425,34 +219,18 @@
   slug: elastic
   ats: greenhouse
 
-- name: Couchbase
-  slug: couchbase
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
-
 - name: Redis
   slug: redis
   ats: ashby
-
-- name: TimescaleDB
-  slug: timescale
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
 
 - name: InfluxData
   slug: influxdata
   ats: ashby
 
-- name: TigerBeetle
-  slug: tigerbeetle
-  ats: direct
-  url: https://tigerbeetle.com/careers
-
 - name: Airbyte
   slug: airbyte
   ats: ashby
 
-- name: dbt Labs
-  slug: dbtlabsinc
-  ats: greenhouse
 
 # ── AI / ML ───────────────────────────────────────────────────────────────────
 
@@ -468,14 +246,6 @@
   slug: scaleai
   ats: greenhouse
 
-- name: Weights & Biases
-  slug: wandb
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
-
-- name: Hugging Face
-  slug: huggingface
-  ats: greenhouse  # UNVERIFIED - greenhouse slug 404; recheck (huggingface.co)
-
 - name: Baseten
   slug: baseten
   ats: ashby
@@ -483,10 +253,6 @@
 - name: Groq
   slug: groq
   ats: gem
-
-- name: Mistral AI
-  slug: mistral
-  ats: lever
 
 - name: Perplexity
   slug: perplexity
@@ -496,29 +262,10 @@
   slug: imbue
   ats: greenhouse
 
-- name: Anyscale
-  slug: anyscale
-  ats: ashby
-
-- name: Determined AI
-  slug: determined-ai
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified (now HPE)
-
-- name: OctoAI
-  slug: octoai
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
-
-- name: Recursion Pharmaceuticals
-  slug: recursion
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
-
 - name: Insitro
   slug: insitro
   ats: ashby
 
-- name: Schrodinger
-  slug: schrodinger
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
 
 # ── Security ──────────────────────────────────────────────────────────────────
 
@@ -529,34 +276,13 @@
     dc: wd5
     site: crowdstrikecareers
 
-- name: SentinelOne
-  slug: sentinelone
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
-
 - name: Okta
   slug: okta
   ats: greenhouse
 
-- name: Wiz
-  slug: wiz
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
-
 - name: Orca Security
   slug: orca
   ats: greenhouse
-
-- name: Lacework
-  slug: lacework
-  ats: direct  # Oracle Recruiting Cloud (unsupported)
-  url: https://careers.lacework.com
-
-- name: Snyk
-  slug: snyk
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
-
-- name: Rapid7
-  slug: rapid7
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
 
 - name: Tenable
   slug: tenableinc
@@ -585,10 +311,6 @@
   slug: abnormalsecurity
   ats: greenhouse
 
-- name: Recorded Future
-  slug: recorded-future
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
-
 - name: Huntress
   slug: huntress
   ats: greenhouse
@@ -599,10 +321,6 @@
     tenant: arcticwolf
     dc: wd1
     site: External
-
-- name: Vectra AI
-  slug: vectra
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
 
 - name: Coalition
   slug: coalition
@@ -619,101 +337,16 @@
     dc: wd5
     site: proofpointcareers
 
-- name: Mimecast
-  slug: mimecast
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
-
-- name: Darktrace
-  slug: darktrace
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
 
 # ── HFT / Quant Finance ───────────────────────────────────────────────────────
-
-- name: Jane Street
-  slug: jane-street
-  ats: direct
-  url: https://www.janestreet.com/join-jane-street/open-roles/
-
-- name: Citadel
-  slug: citadel
-  ats: direct
-  url: https://www.citadel.com/careers/open-opportunities/students/
-
-- name: Citadel Securities
-  slug: citadel-securities
-  ats: direct
-  url: https://www.citadelsecurities.com/careers/open-opportunities/students/
-
-- name: Hudson River Trading
-  slug: hrt
-  ats: direct
-  url: https://www.hudsonrivertrading.com/careers/
-
-- name: Jump Trading
-  slug: jump
-  ats: direct
-  url: https://www.jumptrading.com/careers/
-
-- name: Two Sigma
-  slug: two-sigma
-  ats: greenhouse  # UNVERIFIED - bespoke own careers site (careers.twosigma.com)
-
-- name: DE Shaw
-  slug: de-shaw
-  ats: direct
-  url: https://www.deshaw.com/careers/internships
-
-- name: Optiver
-  slug: optiver
-  ats: greenhouse
 
 - name: IMC Trading
   slug: imc
   ats: greenhouse
 
-- name: Akuna Capital
-  slug: akuna-capital
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
-
-- name: DRW
-  slug: drw
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
-
-- name: Five Rings
-  slug: five-rings
-  ats: direct
-  url: https://fiverings.com/apply/
-
-- name: SIG (Susquehanna)
-  slug: sig
-  ats: direct
-  url: https://careers.sig.com/
-
-- name: Virtu Financial
-  slug: virtu
-  ats: direct
-  url: https://www.virtu.com/careers/
-
-- name: Flow Traders
-  slug: flowtraders
-  ats: direct
-  url: https://www.flowtraders.com/careers
-
 - name: Belvedere Trading
   slug: belvederetrading
   ats: lever
-
-- name: Cboe Global Markets
-  slug: cboe
-  ats: direct
-  url: https://careers.cboe.com/
-
-- name: CME Group
-  slug: cme
-  ats: direct
-  url: https://jobs.cmegroup.com/
-
-# ── Fintech ───────────────────────────────────────────────────────────────────
 
 - name: Stripe
   slug: stripe
@@ -722,11 +355,6 @@
 - name: Brex
   slug: brex
   ats: greenhouse
-
-- name: Rippling
-  slug: rippling
-  ats: direct  # iCIMS (unsupported ATS)
-  url: https://careers.rippling.com
 
 - name: Carta
   slug: carta
@@ -756,43 +384,17 @@
   slug: coinbase
   ats: greenhouse
 
-- name: Kraken
-  slug: kraken
-  ats: lever
-
-- name: Gemini
-  slug: gemini
-  ats: greenhouse
-
 - name: Paxos
   slug: paxos
   ats: ashby
-
-- name: Circle
-  slug: circle
-  ats: direct  # Phenom (widgets returned 0 — UNVERIFIED)
-  url: https://careers.circle.com
 
 - name: Anchorage Digital
   slug: anchorage
   ats: lever
 
-- name: Chainalysis
-  slug: chainalysis
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
-
 - name: Alchemy
   slug: alchemy
   ats: ashby
-
-- name: Adyen
-  slug: adyen
-  ats: direct
-  url: https://careers.adyen.com/
-
-- name: Checkout.com
-  slug: checkout
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
 
 - name: Block (Square)
   slug: block
@@ -802,10 +404,6 @@
   slug: chime
   ats: greenhouse
 
-- name: Klarna
-  slug: klarna
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
-
 - name: Toast
   slug: toast
   ats: greenhouse
@@ -814,44 +412,8 @@
   slug: gusto
   ats: greenhouse
 
-- name: Navan
-  slug: navan
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
 
 # ── Big Tech ──────────────────────────────────────────────────────────────────
-
-- name: Google
-  slug: google
-  ats: direct
-  url: https://careers.google.com/jobs/results/?employment_type=INTERN
-
-- name: Amazon / AWS
-  slug: amazon
-  ats: direct
-  url: https://www.amazon.jobs/en/search?base_query=intern&job_type=intern
-
-- name: Meta
-  slug: meta
-  ats: direct
-  url: https://www.metacareers.com/jobs?roles[0]=intern
-
-- name: Microsoft
-  slug: microsoft
-  ats: direct
-  url: https://jobs.careers.microsoft.com/global/en/search?q=intern
-
-- name: Apple
-  slug: apple
-  ats: direct
-  url: https://jobs.apple.com/en-us/search?team=internships
-
-- name: Netflix
-  slug: netflix
-  ats: lever
-
-- name: Uber
-  slug: uber
-  ats: greenhouse  # UNVERIFIED - own platform + iCIMS (university); skip per user
 
 - name: Lyft
   slug: lyft
@@ -897,31 +459,6 @@
   slug: twitch
   ats: greenhouse
 
-- name: LinkedIn
-  slug: linkedin
-  ats: direct
-  url: https://careers.linkedin.com/
-
-- name: Salesforce
-  slug: salesforce
-  ats: direct
-  url: https://careers.salesforce.com/
-
-- name: Oracle
-  slug: oracle
-  ats: direct
-  url: https://careers.oracle.com/
-
-- name: IBM
-  slug: ibm
-  ats: direct
-  url: https://www.ibm.com/employment/
-
-- name: ServiceNow
-  slug: servicenow
-  ats: direct
-  url: https://careers.servicenow.com/
-
 - name: Workday
   ats: workday
   workday:
@@ -929,18 +466,9 @@
     dc: wd5
     site: Workday
 
-- name: Zoom
-  slug: zoom
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
-
 - name: Twilio
   slug: twilio
   ats: greenhouse
-
-- name: Shopify
-  slug: shopify
-  ats: direct
-  url: https://www.shopify.com/careers
 
 - name: Canva
   slug: Canva
@@ -962,16 +490,8 @@
   slug: asana
   ats: greenhouse
 
-- name: Box
-  slug: box
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
-
 - name: Dropbox
   slug: dropbox
-  ats: greenhouse
-
-- name: DocuSign
-  slug: docusign
   ats: greenhouse
 
 - name: Zendesk
@@ -985,17 +505,9 @@
   slug: freshworks
   ats: smartrecruiters
 
-- name: Monday.com
-  slug: mondaydotcom
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
-
 - name: ClickUp
   slug: clickup
   ats: ashby
-
-- name: HubSpot
-  slug: hubspot
-  ats: greenhouse
 
 - name: Klaviyo
   slug: klaviyo
@@ -1029,14 +541,6 @@
   slug: supabase
   ats: ashby
 
-- name: Clerk
-  slug: clerk
-  ats: ashby
-
-- name: Raycast
-  slug: raycast
-  ats: ashby
-
 - name: WorkOS
   slug: workos
   ats: ashby
@@ -1055,10 +559,6 @@
 
 # ── Gaming ────────────────────────────────────────────────────────────────────
 
-- name: Riot Games
-  slug: riot-games
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
-
 - name: Epic Games
   slug: epicgames
   ats: greenhouse
@@ -1067,42 +567,9 @@
   slug: roblox
   ats: greenhouse
 
-- name: Unity Technologies
-  slug: unity
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
-
-- name: Niantic
-  slug: niantic
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
-
-- name: Electronic Arts
-  slug: ea
-  ats: direct
-  url: https://jobs.ea.com/
-
-- name: Take-Two Interactive
-  slug: take-two
-  ats: direct
-  url: https://careers.take2games.com/
-
-- name: Zynga
-  slug: zynga
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
-
-- name: Activision Blizzard
-  slug: activision-blizzard
-  ats: direct
-  url: https://careers.activisionblizzard.com/
-
-# ── Defense / Aerospace ───────────────────────────────────────────────────────
-
 - name: Palantir
   slug: palantir
   ats: lever
-
-- name: Anduril
-  slug: anduril
-  ats: lever  # UNVERIFIED - ATS not auto-identified
 
 - name: Shield AI
   slug: shieldai
@@ -1110,97 +577,20 @@
 
 - name: SpaceX
   slug: spacex
-  ats: direct
-  url: https://www.spacex.com/careers/
-
-- name: Blue Origin
-  slug: blueorigin
-  ats: direct
-  url: https://www.blueorigin.com/careers
+  ats: greenhouse  # careers site is a Greenhouse board (boards.greenhouse.io/spacex)
 
 - name: Rocket Lab
   slug: rocketlab
   ats: greenhouse
 
-- name: Planet Labs
-  slug: planet
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
-
-- name: Maxar Technologies
-  slug: maxar
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
-
-- name: Raytheon
-  slug: raytheon
-  ats: direct
-  url: https://careers.rtx.com/
-
-- name: Lockheed Martin
-  slug: lockheed
-  ats: direct
-  url: https://www.lockheedmartinjobs.com/
-
-- name: Northrop Grumman
-  slug: northrop
-  ats: direct
-  url: https://www.northropgrumman.com/careers/
-
-- name: Booz Allen Hamilton
-  slug: boozallen
-  ats: direct
-  url: https://careers.boozallen.com/
-
-- name: Leidos
-  slug: leidos
-  ats: direct
-  url: https://careers.leidos.com/
-
-- name: MITRE
-  slug: mitre
-  ats: direct
-  url: https://careers.mitre.org/
-
-- name: SAIC
-  slug: saic
-  ats: direct
-  url: https://jobs.saic.com/
-
-# ── Automotive / Robotics ─────────────────────────────────────────────────────
-
-- name: Tesla
-  slug: tesla
-  ats: direct
-  url: https://www.tesla.com/careers/search
-
 - name: Waymo
   slug: waymo
   ats: greenhouse
-
-- name: Aurora
-  slug: aurora
-  ats: greenhouse  # UNVERIFIED - ATS not identified (aurora.tech/careers)
-
-- name: Rivian
-  slug: rivian
-  ats: direct  # iCIMS (unsupported ATS)
-  url: https://careers.rivian.com
-
-- name: Mobileye
-  slug: mobileye
-  ats: direct
-  url: https://mobileye.com/careers/
 
 - name: Zoox
   slug: zoox
   ats: lever
 
-- name: Lucid Motors
-  slug: lucid
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
-
-- name: Cruise
-  slug: cruise
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
 
 # ── Enterprise Storage / Systems ──────────────────────────────────────────────
 
@@ -1219,45 +609,6 @@
   phenom:
     host: careers.hpe.com
 
-- name: Dell Technologies
-  slug: dell
-  ats: direct
-  url: https://jobs.dell.com/
-
-# ── Telecom ───────────────────────────────────────────────────────────────────
-
-- name: Ericsson
-  slug: ericsson
-  ats: direct
-  url: https://jobs.ericsson.com/
-
-- name: Nokia
-  slug: nokia
-  ats: direct
-  url: https://careers.nokia.com/
-
-- name: T-Mobile
-  slug: tmobile
-  ats: direct
-  url: https://careers.t-mobile.com/
-
-- name: Verizon
-  slug: verizon
-  ats: direct
-  url: https://mycareer.verizon.com/
-
-- name: Comcast
-  slug: comcast
-  ats: direct
-  url: https://jobs.comcast.com/
-
-- name: AT&T
-  slug: att
-  ats: direct
-  url: https://www.att.jobs/
-
-# ── IoT / Edge / Embedded ─────────────────────────────────────────────────────
-
 - name: Samsara
   slug: samsara
   ats: greenhouse
@@ -1266,20 +617,8 @@
   slug: verkada
   ats: greenhouse
 
-- name: Particle
-  slug: particle
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
-
-- name: Synadia (NATS)
-  slug: synadia
-  ats: ashby  # UNVERIFIED - ATS not auto-identified
 
 # ── Healthcare Tech ───────────────────────────────────────────────────────────
-
-- name: Epic Systems
-  slug: epic
-  ats: direct
-  url: https://careers.epic.com/
 
 - name: Veeva Systems
   slug: veeva
@@ -1289,25 +628,9 @@
   slug: doximity
   ats: greenhouse
 
-- name: Flatiron Health
-  slug: flatiron
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
-
-- name: Tempus
-  slug: tempus
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
-
-- name: Color Health
-  slug: color
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
-
 - name: Komodo Health
   slug: komodohealth
   ats: greenhouse
-
-- name: Medallion
-  slug: medallion
-  ats: ashby
 
 - name: Commure
   slug: commure
@@ -1317,29 +640,11 @@
   slug: benchling
   ats: ashby
 
-- name: Illumina
-  slug: illumina
-  ats: direct
-  url: https://careers.illumina.com/
-
 - name: 10x Genomics
   slug: 10xgenomics
   ats: greenhouse
 
 # ── E-commerce / Marketplace ──────────────────────────────────────────────────
-
-- name: eBay
-  slug: ebay
-  ats: direct  # Phenom (widgets returned 0 — UNVERIFIED)
-  url: https://careers.ebay.com
-
-- name: Wayfair
-  slug: wayfair
-  ats: greenhouse
-
-- name: Etsy
-  slug: etsy
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
 
 - name: Chewy
   ats: phenom
@@ -1350,24 +655,11 @@
   slug: stockx
   ats: greenhouse
 
-- name: GOAT
-  slug: goat
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
-
 - name: Poshmark
   slug: poshmark
   ats: ashby
 
 # ── Travel ────────────────────────────────────────────────────────────────────
-
-- name: Expedia
-  slug: expedia
-  ats: direct
-  url: https://careers.expedia.com/
-
-- name: Booking Holdings
-  slug: bookingholdings
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
 
 - name: Tripadvisor
   slug: tripadvisor
@@ -1379,52 +671,6 @@
 
 # ── Media / Streaming ─────────────────────────────────────────────────────────
 
-- name: Disney / Hulu
-  slug: disney
-  ats: direct
-  url: https://jobs.disneycareers.com/
-
-- name: Warner Bros Discovery
-  slug: wbd
-  ats: direct
-  url: https://careers.wbd.com/
-
-- name: NBCUniversal
-  slug: nbcuniversal
-  ats: direct
-  url: https://www.nbcunicareers.com/
-
-- name: SiriusXM
-  slug: siriusxm
-  ats: direct  # iCIMS (unsupported ATS)
-  url: https://careers.siriusxm.com
-
-# ── Real Estate Tech ──────────────────────────────────────────────────────────
-
-- name: Zillow
-  slug: zillow
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
-
-- name: Redfin
-  slug: redfin
-  ats: direct  # Phenom (widgets returned 0 — UNVERIFIED)
-  url: https://careers.redfin.com
-
-- name: Opendoor
-  slug: opendoor
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
-
-- name: Compass
-  slug: compass
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
-
-- name: CoStar
-  slug: costar
-  ats: greenhouse # unverified
-
-- name: Procore
-  slug: procore
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
 
 # ── Supply Chain / Logistics ──────────────────────────────────────────────────
 
@@ -1440,9 +686,6 @@
   slug: motive
   ats: greenhouse
 
-- name: Convoy
-  slug: convoy
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
 
 # ── HR Tech ───────────────────────────────────────────────────────────────────
 
@@ -1470,10 +713,6 @@
 
 # ── Sports / Entertainment Tech ───────────────────────────────────────────────
 
-- name: DraftKings
-  slug: draftkings
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
-
 - name: FanDuel
   slug: fanduel
   ats: greenhouse
@@ -1481,10 +720,6 @@
 - name: Strava
   slug: strava
   ats: ashby
-
-- name: Sportradar
-  slug: sportradar
-  ats: smartrecruiters # unverified
 
 - name: Peloton
   slug: peloton
@@ -1500,19 +735,11 @@
   slug: coursera
   ats: greenhouse
 
-- name: Chegg
-  slug: chegg
-  ats: greenhouse  # UNVERIFIED - ATS not auto-identified
-
 - name: Instructure (Canvas)
   slug: instructure
   ats: ashby
 
 # ── Energy Tech ───────────────────────────────────────────────────────────────
-
-- name: Enphase Energy
-  slug: enphase
-  ats: greenhouse  # UNVERIFIED - possibly SuccessFactors/Taleo
 
 - name: Sunnova
   slug: sunnova
@@ -1524,61 +751,6 @@
     tenant: stem
     dc: wd12
     site: StemInc
-
-- name: Itron
-  slug: itron
-  ats: direct
-  url: https://careers.itron.com/
-
-# ── National Labs ──────────────────────────────────────────────────────────────
-
-- name: Sandia National Laboratories
-  slug: sandia
-  ats: direct
-  url: https://www.sandia.gov/careers/
-
-- name: Lawrence Livermore
-  slug: llnl
-  ats: direct
-  url: https://www.llnl.gov/join-our-team/careers
-
-- name: Argonne National Laboratory
-  slug: argonne
-  ats: direct
-  url: https://www.anl.gov/hr/careers
-
-- name: Oak Ridge National Laboratory
-  slug: ornl
-  ats: direct
-  url: https://jobs.ornl.gov/
-
-# ── Consulting Tech Arms ──────────────────────────────────────────────────────
-
-- name: Palantir
-  slug: palantir
-  ats: lever
-
-- name: McKinsey (QuantumBlack)
-  slug: mckinsey
-  ats: direct
-  url: https://www.mckinsey.com/careers
-
-- name: BCG X
-  slug: bcg
-  ats: direct
-  url: https://careers.bcg.com/
-
-- name: Accenture
-  slug: accenture
-  ats: direct
-  url: https://www.accenture.com/us-en/careers
-
-- name: Deloitte
-  slug: deloitte
-  ats: direct
-  url: https://jobs2.deloitte.com/us/en
-
-# ── Gemini output ──────────────────────────────────────────────────────
 
 - name: OpenAI
   slug: openai
@@ -1600,18 +772,6 @@
   slug: netlify
   ats: greenhouse
 
-- name: Robust Intelligence
-  slug: robustintelligence
-  ats: lever  # UNVERIFIED - ATS not auto-identified
-
-- name: Prisma
-  slug: prisma
-  ats: greenhouse
-
-- name: Grammarly
-  slug: grammarly
-  ats: greenhouse  # unverified (board empty 2026-06-15)
-
 - name: Runway
   slug: runway
   ats: ashby
@@ -1630,10 +790,6 @@
 
 - name: PostHog
   slug: posthog
-  ats: ashby
-
-- name: Deel
-  slug: deel
   ats: ashby
 
 - name: Airwallex
@@ -1714,10 +870,6 @@
   slug: letter-ai
   ats: gem
 
-- name: Mission Cloud
-  slug: mission
-  ats: gem
-
 - name: Tropic
   slug: tropic
   ats: gem
@@ -1731,10 +883,6 @@
   ats: ashby
 
 # ── Cursor output (batch 2) ──────────────────────────────────────────
-
-- name: xAI
-  slug: xai
-  ats: greenhouse
 
 - name: Handshake
   slug: handshake
@@ -1750,10 +898,6 @@
 
 - name: Cognition
   slug: cognition
-  ats: ashby
-
-- name: Fireworks AI
-  slug: fireworks-ai
   ats: ashby
 
 - name: Poolside
@@ -1805,10 +949,6 @@
   slug: descript
   ats: greenhouse
 
-- name: fal
-  slug: fal
-  ats: greenhouse
-
 - name: Mercor
   slug: mercor
   ats: ashby
@@ -1847,10 +987,6 @@
 
 - name: Arize AI
   slug: arizeai
-  ats: greenhouse
-
-- name: Comet
-  slug: comet
   ats: greenhouse
 
 - name: Modular
@@ -1928,16 +1064,8 @@
   slug: coder
   ats: ashby
 
-- name: Dagger
-  slug: dagger
-  ats: greenhouse
-
 - name: Mintlify
   slug: mintlify
-  ats: ashby
-
-- name: Stainless
-  slug: stainlessapi
   ats: ashby
 
 - name: Speakeasy
@@ -1973,10 +1101,6 @@
   slug: sysdig
   ats: lever
 
-- name: Teleport
-  slug: teleport
-  ats: lever
-
 - name: Axonius
   slug: axonius
   ats: greenhouse
@@ -1984,10 +1108,6 @@
 - name: JumpCloud
   slug: jumpcloud
   ats: lever
-
-- name: StrongDM
-  slug: strongdm
-  ats: ashby
 
 - name: Socket
   slug: socket
@@ -2117,3 +1237,3271 @@
   ats: phenom
   phenom:
     host: careers.adobe.com
+
+# ── Auto-Discovered ───────────────────────────────────────────────────────────
+
+- name: Anduril Industries
+  slug: andurilindustries
+  ats: greenhouse  # DISCOVERED
+
+- name: Sleeper
+  slug: sleeper
+  ats: ashby  # DISCOVERED
+
+- name: Exowatt
+  slug: exowatt
+  ats: lever  # DISCOVERED
+
+- name: Worldcoin
+  slug: Tools%20for%20Humanity
+  ats: ashby  # DISCOVERED
+
+- name: Saronic Technologies
+  slug: saronic
+  ats: ashby  # DISCOVERED
+
+- name: hyperexponential
+  slug: hyperexponential
+  ats: ashby  # DISCOVERED
+
+- name: Radiant
+  slug: radiant-industries
+  ats: ashby  # DISCOVERED
+
+- name: Jeeves
+  slug: tryjeeves
+  ats: lever  # DISCOVERED
+
+- name: Heron Power
+  slug: heron-power
+  ats: ashby  # DISCOVERED
+
+- name: Base Power Company
+  slug: base-power
+  ats: ashby  # DISCOVERED
+
+- name: Rappi
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: rappi
+    dc: wd12
+    site: Rappi_jobs
+
+- name: Yuno
+  slug: yuno
+  ats: lever  # DISCOVERED
+
+- name: Mariana Minerals
+  slug: marianaminerals
+  ats: ashby  # DISCOVERED
+
+- name: Skydio
+  slug: skydio
+  ats: ashby  # DISCOVERED
+
+- name: Periodic Labs
+  slug: periodic-labs
+  ats: ashby  # DISCOVERED
+
+- name: Apex Space
+  slug: apex-technology-inc
+  ats: ashby  # DISCOVERED
+
+- name: Very Good Security
+  slug: verygoodsecurity
+  ats: lever  # DISCOVERED
+
+- name: Zefir
+  slug: zefir
+  ats: ashby  # DISCOVERED
+
+- name: Mach Industries
+  slug: mach
+  ats: ashby  # DISCOVERED
+
+- name: Tourlane
+  slug: tourlane
+  ats: ashby  # DISCOVERED
+
+- name: Rox
+  slug: Rox-Data-Corp
+  ats: ashby  # DISCOVERED
+
+- name: Commure
+  slug: Commure
+  ats: ashby  # DISCOVERED
+
+- name: Anterior
+  slug: anterior
+  ats: ashby  # DISCOVERED
+
+- name: Faire Wholesale, Inc.
+  slug: faire
+  ats: greenhouse  # DISCOVERED
+
+- name: Tacto
+  slug: tacto
+  ats: ashby  # DISCOVERED
+
+- name: The Boring Company
+  slug: the-boring-company
+  ats: gem  # DISCOVERED
+
+- name: Dashlane
+  slug: dashlane
+  ats: greenhouse  # DISCOVERED
+
+- name: Graphcore
+  slug: graphcore
+  ats: greenhouse  # DISCOVERED
+
+- name: Vise
+  slug: viseai
+  ats: greenhouse  # DISCOVERED
+
+- name: Lilt
+  slug: lilt-corporate
+  ats: ashby  # DISCOVERED
+
+- name: Metalenz
+  slug: metalenz
+  ats: ashby  # DISCOVERED
+
+- name: Aechelon Technology
+  slug: aechelontechnology
+  ats: greenhouse  # DISCOVERED
+
+- name: Layup Parts
+  slug: layup
+  ats: lever  # DISCOVERED
+
+- name: Lambda
+  slug: Lambda
+  ats: ashby  # DISCOVERED
+
+- name: Tessera Labs
+  slug: tessera-labs
+  ats: ashby  # DISCOVERED
+
+- name: REGENT
+  slug: regent
+  ats: ashby  # DISCOVERED
+
+- name: Anima
+  slug: anima
+  ats: ashby  # DISCOVERED
+
+- name: Toyota Research Institute
+  slug: tri
+  ats: lever  # DISCOVERED
+
+- name: Octaura
+  slug: octaura
+  ats: greenhouse  # DISCOVERED
+
+- name: Reacher
+  slug: reacher
+  ats: ashby  # DISCOVERED
+
+- name: Truveta
+  slug: truveta
+  ats: greenhouse  # DISCOVERED
+
+- name: Stevens Capital Management
+  slug: scminternships
+  ats: greenhouse  # DISCOVERED
+
+- name: Walrus
+  slug: walrusfi
+  ats: ashby  # DISCOVERED
+
+- name: TENEX.AI
+  slug: tenex
+  ats: ashby  # DISCOVERED
+
+- name: NewsBreak
+  slug: newsbreak
+  ats: greenhouse  # DISCOVERED
+
+- name: Dandy
+  slug: dandy
+  ats: ashby  # DISCOVERED
+
+- name: Ambarella
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: ambarella
+    dc: wd108
+    site: ambarella
+
+- name: Point72
+  slug: point72
+  ats: greenhouse  # DISCOVERED
+
+- name: Simular
+  slug: Simular
+  ats: ashby  # DISCOVERED
+
+- name: Institute of Foundation Models
+  slug: ifm-us
+  ats: lever  # DISCOVERED
+
+- name: AccuWeather
+  slug: accuweather
+  ats: greenhouse  # DISCOVERED
+
+- name: ASML
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: asml
+    dc: wd3
+    site: asmlext1
+
+- name: Velera
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: velera
+    dc: wd5
+    site: veleracareers
+
+- name: Symmetry Systems
+  slug: SymmetrySystems
+  ats: lever  # DISCOVERED
+
+- name: The Exploration Company
+  slug: the-exploration-company
+  ats: ashby  # DISCOVERED
+
+- name: Waabi
+  slug: waabi
+  ats: lever  # DISCOVERED
+
+- name: MCG Health
+  slug: mcghealth
+  ats: greenhouse  # DISCOVERED
+
+- name: Astranis
+  slug: astranis
+  ats: greenhouse  # DISCOVERED
+
+- name: Etched.ai
+  slug: Etched
+  ats: ashby  # DISCOVERED
+
+- name: Nidec
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: nidec
+    dc: wd1
+    site: nidec
+
+- name: Major League Baseball
+  slug: baltimoreorioles
+  ats: greenhouse  # DISCOVERED
+
+- name: Jump Crypto
+  slug: jumpcrypto
+  ats: greenhouse  # DISCOVERED
+
+- name: Jane Street
+  slug: janestreet
+  ats: greenhouse  # DISCOVERED
+
+- name: PVM
+  slug: pvminc
+  ats: greenhouse  # DISCOVERED
+
+- name: Link
+  slug: linkllc
+  ats: lever  # DISCOVERED
+
+- name: Intropic
+  slug: intropic
+  ats: lever  # DISCOVERED
+
+- name: Northwestern Mutual
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: northwesternmutual
+    dc: wd5
+    site: corporate-careers
+
+- name: Solva
+  slug: solva
+  ats: ashby  # DISCOVERED
+
+- name: Air Liquide
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: airliquidehr
+    dc: wd3
+    site: AirLiquideExternalCareer
+
+- name: Elicit
+  slug: elicit
+  ats: ashby  # DISCOVERED
+
+- name: Crest Industries
+  slug: crestoperations
+  ats: lever  # DISCOVERED
+
+- name: Allium
+  slug: allium
+  ats: ashby  # DISCOVERED
+
+- name: True Anomaly
+  slug: trueanomalyinc
+  ats: greenhouse  # DISCOVERED
+
+- name: Ginkgo Bioworks
+  slug: ginkgobioworks
+  ats: greenhouse  # DISCOVERED
+
+- name: Equifax
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: equifax
+    dc: wd5
+    site: UR_External
+
+- name: RWS
+  slug: rws
+  ats: lever  # DISCOVERED
+
+- name: Wheely
+  slug: wheely
+  ats: greenhouse  # DISCOVERED
+
+- name: MerQube
+  slug: merqube
+  ats: greenhouse  # DISCOVERED
+
+- name: Sila Nanotechnologies
+  slug: silananotechnologies
+  ats: greenhouse  # DISCOVERED
+
+- name: Medical Informatics Engineering
+  slug: medicalinformaticsengineering
+  ats: greenhouse  # DISCOVERED
+
+- name: Drivetrain
+  slug: drivetrain
+  ats: lever  # DISCOVERED
+
+- name: Tenstorrent
+  slug: tenstorrentuniversity
+  ats: greenhouse  # DISCOVERED
+
+- name: Dryft
+  slug: dryft
+  ats: ashby  # DISCOVERED
+
+- name: Auctor
+  slug: auctor
+  ats: ashby  # DISCOVERED
+
+- name: Prior Labs
+  slug: prior-labs
+  ats: ashby  # DISCOVERED
+
+- name: University of Texas - Austin
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: utaustin
+    dc: wd1
+    site: UTstaff
+
+- name: Faculty AI
+  slug: faculty
+  ats: ashby  # DISCOVERED
+
+- name: Eloquent AI
+  slug: eloquentai
+  ats: ashby  # DISCOVERED
+
+- name: Root Access
+  slug: root-access
+  ats: ashby  # DISCOVERED
+
+- name: Northrop Grumman
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: ngc
+    dc: wd1
+    site: Northrop_Grumman_External_Site
+
+- name: HCompany
+  slug: hcompany
+  ats: ashby  # DISCOVERED
+
+- name: Multiply Labs
+  slug: multiplylabs
+  ats: lever  # DISCOVERED
+
+- name: Reality Defender
+  slug: realitydefender
+  ats: ashby  # DISCOVERED
+
+- name: Brookfield
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: brookfield
+    dc: wd5
+    site: brookfieldprivate
+
+- name: Samaya
+  slug: samayaai
+  ats: greenhouse  # DISCOVERED
+
+- name: Samsung Research America
+  slug: samsungresearchamericainternship
+  ats: greenhouse  # DISCOVERED
+
+- name: AXQ Capital
+  slug: axq
+  ats: greenhouse  # DISCOVERED
+
+- name: Fundwell
+  slug: fundwell
+  ats: ashby  # DISCOVERED
+
+- name: Phia
+  slug: phia
+  ats: ashby  # DISCOVERED
+
+- name: PennState University
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: psu
+    dc: wd1
+    site: PSU_Staff
+
+- name: Marmon Holdings
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: marmon
+    dc: wd501
+    site: Marmon_MSIP_Internships
+
+- name: Nio
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: nio
+    dc: wd3
+    site: NIO_Careers
+
+- name: Creatify Lab
+  slug: creatify
+  ats: ashby  # DISCOVERED
+
+- name: Taara
+  slug: taaraconnect
+  ats: ashby  # DISCOVERED
+
+- name: Vertex Pharmaceuticals
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: vrtx
+    dc: wd501
+    site: vertex_careers
+
+- name: Tilde Research
+  slug: tilderesearch
+  ats: ashby  # DISCOVERED
+
+- name: Hermeus
+  slug: hermeus
+  ats: lever  # DISCOVERED
+
+- name: GE Aerospace
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: geaerospace
+    dc: wd5
+    site: ge_externalsite
+
+- name: Monolithic Power Systems
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: monolithicpower
+    dc: wd12
+    site: MPS_Careers
+
+- name: Internship
+  slug: interplay
+  ats: ashby  # DISCOVERED
+
+- name: Armada
+  slug: armada
+  ats: greenhouse  # DISCOVERED
+
+- name: KION Group
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: kiongroup
+    dc: wd3
+    site: kiongroup
+
+- name: Occidental Petroleum Corporation (Oxy)
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: oxy
+    dc: wd5
+    site: UniversityRelations
+
+- name: Neuralink
+  slug: neuralink
+  ats: greenhouse  # DISCOVERED
+
+- name: Notability
+  slug: gingerlabsinc
+  ats: greenhouse  # DISCOVERED
+
+- name: Varda Space
+  slug: vardaspace
+  ats: greenhouse  # DISCOVERED
+
+- name: Mercedes-Benz
+  slug: MBRDNA
+  ats: lever  # DISCOVERED
+
+- name: Alertus Technologies
+  slug: alertus
+  ats: lever  # DISCOVERED
+
+- name: Hippocratic AI
+  slug: Hippocratic%20AI
+  ats: ashby  # DISCOVERED
+
+- name: Uncountable
+  slug: uncountable
+  ats: ashby  # DISCOVERED
+
+- name: Eulerity
+  slug: eulerity
+  ats: greenhouse  # DISCOVERED
+
+- name: Ellipsis Labs
+  slug: ellipsislabs
+  ats: ashby  # DISCOVERED
+
+- name: Gimlet Labs
+  slug: gimlet
+  ats: ashby  # DISCOVERED
+
+- name: Instawork
+  slug: instawork
+  ats: greenhouse  # DISCOVERED
+
+- name: Ardian
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: ardian
+    dc: wd103
+    site: ArdianCareers
+
+- name: Zip
+  slug: zip
+  ats: ashby  # DISCOVERED
+
+- name: 10a Labs
+  slug: 10alabs
+  ats: greenhouse  # DISCOVERED
+
+- name: Doctors Without Borders
+  slug: msfcareers
+  ats: greenhouse  # DISCOVERED
+
+- name: WindBorne Systems
+  slug: windborne-systems
+  ats: ashby  # DISCOVERED
+
+- name: Aquatic Capital Management
+  slug: aquaticcapitalmanagement
+  ats: greenhouse  # DISCOVERED
+
+- name: SoloPulse
+  slug: solopulseco
+  ats: lever  # DISCOVERED
+
+- name: Interdigital
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: interdigital
+    dc: wd5
+    site: InterDigital_Intern
+
+- name: Rackner
+  slug: rackner
+  ats: greenhouse  # DISCOVERED
+
+- name: Cloudforce
+  slug: go-cloudforce
+  ats: lever  # DISCOVERED
+
+- name: Perplexity AI
+  slug: Perplexity
+  ats: ashby  # DISCOVERED
+
+- name: EarnIn
+  slug: earnin
+  ats: greenhouse  # DISCOVERED
+
+- name: Ekimetrics
+  slug: ekimetrics
+  ats: lever  # DISCOVERED
+
+- name: Radix Trading
+  slug: radixuniversity
+  ats: greenhouse  # DISCOVERED
+
+- name: Workato
+  slug: workato
+  ats: greenhouse  # DISCOVERED
+
+- name: WeRide
+  slug: weride
+  ats: lever  # DISCOVERED
+
+- name: Output Biosciences
+  slug: output
+  ats: ashby  # DISCOVERED
+
+- name: Wash U
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: wustl
+    dc: wd1
+    site: external
+
+- name: Kognitos
+  slug: Kognitos
+  ats: ashby  # DISCOVERED
+
+- name: Context
+  slug: context
+  ats: ashby  # DISCOVERED
+
+- name: Arch Capital Group
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: archgroup
+    dc: wd1
+    site: careers
+
+- name: Haize Labs
+  slug: haizelabs
+  ats: greenhouse  # DISCOVERED
+
+- name: Blockhouse
+  slug: blockhouse
+  ats: ashby  # DISCOVERED
+
+- name: RoboForce
+  slug: roboforce
+  ats: greenhouse  # DISCOVERED
+
+- name: Regal Rexnord
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: regalrexnord
+    dc: wd1
+    site: careers
+
+- name: JINGDONG
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: jd
+    dc: wd103
+    site: Campus_Career_Site
+
+- name: AI Fund
+  slug: AIFund
+  ats: lever  # DISCOVERED
+
+- name: Integra FEC
+  slug: integrainterns
+  ats: greenhouse  # DISCOVERED
+
+- name: d-Matrix
+  slug: d-Matrix
+  ats: ashby  # DISCOVERED
+
+- name: Rainmaker
+  slug: make-rain
+  ats: lever  # DISCOVERED
+
+- name: Inizio
+  slug: inizio
+  ats: greenhouse  # DISCOVERED
+
+- name: Geotab
+  slug: internshiplist2000
+  ats: greenhouse  # DISCOVERED
+
+- name: XPENG Motors
+  slug: xpengmotors
+  ats: greenhouse  # DISCOVERED
+
+- name: Zus Health
+  slug: zushealth
+  ats: lever  # DISCOVERED
+
+- name: Magnet Forensics
+  slug: magnetforensics
+  ats: lever  # DISCOVERED
+
+- name: Super
+  slug: super.com
+  ats: ashby  # DISCOVERED
+
+- name: SOTI
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: soti
+    dc: wd3
+    site: SOTI-Next-Gen
+
+- name: Astera
+  slug: astera
+  ats: ashby  # DISCOVERED
+
+- name: Docugami
+  slug: docugami
+  ats: greenhouse  # DISCOVERED
+
+- name: GenScript
+  slug: genscript
+  ats: greenhouse  # DISCOVERED
+
+- name: Ensemble Health Partners
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: ensemblehp
+    dc: wd5
+    site: ensemblehealthpartnerscareers
+
+- name: Menasha Corporation
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: menasha
+    dc: wd12
+    site: menashacorp
+
+- name: Podium
+  slug: podium81
+  ats: greenhouse  # DISCOVERED
+
+- name: Nash
+  slug: Nash
+  ats: ashby  # DISCOVERED
+
+- name: Melotech
+  slug: melotech
+  ats: ashby  # DISCOVERED
+
+- name: Nuclear Promise X
+  slug: NPX
+  ats: ashby  # DISCOVERED
+
+- name: Symbotic
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: symbotic
+    dc: wd504
+    site: Symbotic
+
+- name: Lila Sciences
+  slug: lilasciences
+  ats: greenhouse  # DISCOVERED
+
+- name: SandboxAQ
+  slug: sandboxaq
+  ats: ashby  # DISCOVERED
+
+- name: Wealth.com
+  slug: wealth-com
+  ats: ashby  # DISCOVERED
+
+- name: BlueLabs Analytics
+  slug: bluelabsanalyticsinc
+  ats: greenhouse  # DISCOVERED
+
+- name: American University
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: american
+    dc: wd1
+    site: au
+
+- name: Nissan Global
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: alliance
+    dc: wd3
+    site: nissanjobs
+
+- name: Great Question
+  slug: greatquestion
+  ats: ashby  # DISCOVERED
+
+- name: Reply
+  slug: reply
+  ats: lever  # DISCOVERED
+
+- name: Bank of Montreal
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: bmo
+    dc: wd3
+    site: Privileged
+
+- name: EV Realty
+  slug: evrealty-us
+  ats: lever  # DISCOVERED
+
+- name: Adobe
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: adobe
+    dc: wd5
+    site: external_experienced
+
+- name: Technergetics
+  slug: technergetics
+  ats: greenhouse  # DISCOVERED
+
+- name: Syntax
+  slug: syntax
+  ats: lever  # DISCOVERED
+
+- name: Meshy
+  slug: meshy
+  ats: ashby  # DISCOVERED
+
+- name: FHLBank Topeka
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: fhlbtopeka
+    dc: wd1
+    site: FHLBT
+
+- name: Zone 5 Technologies
+  slug: zone5technologies
+  ats: greenhouse  # DISCOVERED
+
+- name: Marsh
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: mmc
+    dc: wd1
+    site: mmc
+
+- name: Alteryx
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: alteryx
+    dc: wd108
+    site: AlteryxCareers
+
+- name: GE Appliances
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: haier
+    dc: wd3
+    site: ge_appliances
+
+- name: Fidelity Investments
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: fmr
+    dc: wd1
+    site: targeted
+
+- name: Agilent Technologies
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: agilent
+    dc: wd5
+    site: Agilent_Student_Careers
+
+- name: Boys Town
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: boystown
+    dc: wd1
+    site: boystowncareers
+
+- name: Allstate Insurance Company
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: allstate
+    dc: wd5
+    site: sourcing_event
+
+- name: Apera AI
+  slug: aperaaiinc
+  ats: greenhouse  # DISCOVERED
+
+- name: GenBio AI
+  slug: genbio
+  ats: lever  # DISCOVERED
+
+- name: Imerys
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: imerys
+    dc: wd3
+    site: imerys_career2
+
+- name: Fluxergy
+  slug: fluxergy-2
+  ats: lever  # DISCOVERED
+
+- name: TransMarket Group
+  slug: transmarketgroup
+  ats: greenhouse  # DISCOVERED
+
+- name: QuEra Computing
+  slug: queracomputinginc
+  ats: greenhouse  # DISCOVERED
+
+- name: Instead
+  slug: instead
+  ats: greenhouse  # DISCOVERED
+
+- name: Sunwater Capital
+  slug: sunwatercapital
+  ats: lever  # DISCOVERED
+
+- name: BillionToOne
+  slug: billiontoone
+  ats: greenhouse  # DISCOVERED
+
+- name: Nightwing Intelligence Solutions
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: nwis
+    dc: wd12
+    site: NW
+
+- name: thyssenkrupp
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: thyssenkruppmaterialsna
+    dc: wd12
+    site: 1
+
+- name: Ancestry
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: ancestry
+    dc: wd501
+    site: Careers
+
+- name: Smith+Nephew
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: smithnephew
+    dc: wd5
+    site: External
+
+- name: Solink
+  slug: solink
+  ats: ashby  # DISCOVERED
+
+- name: Eight Sleep
+  slug: eightsleep
+  ats: ashby  # DISCOVERED
+
+- name: VSC Fire & Security
+  slug: vscfiresecurityinc
+  ats: greenhouse  # DISCOVERED
+
+- name: Four Hands
+  slug: fourhands
+  ats: greenhouse  # DISCOVERED
+
+- name: Copart
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: copart
+    dc: wd12
+    site: copart
+
+- name: Bank of America
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: ghr
+    dc: wd1
+    site: us-emplsv
+
+- name: iSpot.tv
+  slug: ispottv
+  ats: greenhouse  # DISCOVERED
+
+- name: TribalScale
+  slug: tribalscale
+  ats: greenhouse  # DISCOVERED
+
+- name: Centerfield
+  slug: centerfield
+  ats: ashby  # DISCOVERED
+
+- name: Quandri
+  slug: quandri
+  ats: lever  # DISCOVERED
+
+- name: Walleye Capital
+  slug: walleyecapital-external-students
+  ats: greenhouse  # DISCOVERED
+
+- name: Evolver
+  slug: evolver
+  ats: greenhouse  # DISCOVERED
+
+- name: Lumentum
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: lumentum
+    dc: wd5
+    site: LITE
+
+- name: Lightmatter
+  slug: lightmatter
+  ats: greenhouse  # DISCOVERED
+
+- name: Field AI
+  slug: field-ai
+  ats: lever  # DISCOVERED
+
+- name: Rivian and Volkswagen Group Technologies
+  slug: rivianvw.tech
+  ats: ashby  # DISCOVERED
+
+- name: Pebl
+  slug: pebl
+  ats: ashby  # DISCOVERED
+
+- name: AMAROK Security
+  slug: amarok
+  ats: greenhouse  # DISCOVERED
+
+- name: Xsolla
+  slug: xsolla
+  ats: lever  # DISCOVERED
+
+- name: Delta Dental
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: rhsc
+    dc: wd5
+    site: delta_dental_of_michigan
+
+- name: Mach9
+  slug: mach9
+  ats: ashby  # DISCOVERED
+
+- name: Synchrony Financial
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: synchronyfinancial
+    dc: wd5
+    site: University
+
+- name: University of Arkansas
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: uasys
+    dc: wd5
+    site: UAF_External_Career_Site
+
+- name: The Campbell's Company
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: campbellsoup
+    dc: wd5
+    site: externalcareers_globalsite
+
+- name: Arine
+  slug: arine
+  ats: greenhouse  # DISCOVERED
+
+- name: Harbinger Motors
+  slug: harbingermotors
+  ats: greenhouse  # DISCOVERED
+
+- name: NatWest Group
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: rbs
+    dc: wd3
+    site: rbs
+
+- name: Mercer University
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: merceruniversity
+    dc: wd1
+    site: student
+
+- name: mthree
+  slug: mthreerecruitingportal
+  ats: greenhouse  # DISCOVERED
+
+- name: McGill University
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: mcgill
+    dc: wd3
+    site: McGill_Careers
+
+- name: Rho
+  slug: rho
+  ats: ashby  # DISCOVERED
+
+- name: GE Vernova
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: gevernova
+    dc: wd5
+    site: vernova_externalsite
+
+- name: TD Bank
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: td
+    dc: wd3
+    site: TD_Bank_Careers
+
+- name: BP
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: bpinternational
+    dc: wd3
+    site: bpPrivateExternalCareersSite
+
+- name: Howard University
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: howard
+    dc: wd1
+    site: HU
+
+- name: Rockwell Automation
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: rockwellautomation
+    dc: wd1
+    site: External-Rockwell-Automation-Early-Careers
+
+- name: Astronomer
+  slug: astronomer
+  ats: ashby  # DISCOVERED
+
+- name: Genentech
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: roche
+    dc: wd3
+    site: ROG-A2O-GENE
+
+- name: Arkansas Children's
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: archildrens
+    dc: wd1
+    site: external_career_site
+
+- name: Old Republic Title
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: oldrepublic
+    dc: wd1
+    site: oldrepublictitle
+
+- name: Blackberry
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: bb
+    dc: wd3
+    site: blackberry
+
+- name: Neighborly
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: neighborlybrands
+    dc: wd1
+    site: neighborly
+
+- name: Viking Global
+  slug: vikingglobalinvestors
+  ats: greenhouse  # DISCOVERED
+
+- name: The Boeing Company
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: boeing
+    dc: wd1
+    site: EXTERNAL_CAREERS
+
+- name: Adaption Labs
+  slug: adaption
+  ats: ashby  # DISCOVERED
+
+- name: Tempo
+  slug: tempo-io
+  ats: ashby  # DISCOVERED
+
+- name: Flagright
+  slug: flagright.com
+  ats: ashby  # DISCOVERED
+
+- name: HARMAN International
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: harman
+    dc: wd3
+    site: HARMAN
+
+- name: Royal Bank of Canada
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: rbc
+    dc: wd3
+    site: ExternalPrivatePostingStudents
+
+- name: Viridien
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: cgg
+    dc: wd103
+    site: viridiencareers
+
+- name: Sony
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: sonyglobal
+    dc: wd1
+    site: SonyGlobalCareers
+
+- name: Trexon
+  slug: tpcengineeringholdingsllc
+  ats: greenhouse  # DISCOVERED
+
+- name: Sandvik
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: sandvik
+    dc: wd3
+    site: sandvik-jobs
+
+- name: iHerb
+  slug: iherb
+  ats: greenhouse  # DISCOVERED
+
+- name: Crosby
+  slug: crosby
+  ats: ashby  # DISCOVERED
+
+- name: Autodesk
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: autodesk
+    dc: wd1
+    site: Ext
+
+- name: Bugcrowd
+  slug: bugcrowd
+  ats: greenhouse  # DISCOVERED
+
+- name: Aptiv
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: aptiv
+    dc: wd5
+    site: aptiv_careers
+
+- name: Nelnet
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: nelnet
+    dc: wd1
+    site: MyNelnet
+
+- name: Cisco
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: cisco
+    dc: wd5
+    site: cisco_careers
+
+- name: Schweitzer Engineering Laboratories
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: selinc
+    dc: wd1
+    site: SEL
+
+- name: Gen Digital
+  slug: gen-digital
+  ats: ashby  # DISCOVERED
+
+- name: Munters
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: munters
+    dc: wd3
+    site: external_careers
+
+- name: Oklahoma State Government
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: okgov
+    dc: wd1
+    site: okgovjobs
+- name: Bounce
+  slug: Bounce
+  ats: ashby  # DISCOVERED
+
+- name: Cubic
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: cubic
+    dc: wd1
+    site: cubic_USA_careers
+
+- name: Baker Hughes
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: bakerhughes
+    dc: wd5
+    site: BakerHughes
+
+- name: Interac
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: interac
+    dc: wd3
+    site: Interac
+
+- name: PricewaterhouseCoopers (PwC)
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: pwc
+    dc: wd3
+    site: Global_Experienced_Careers
+
+- name: Mars
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: mars
+    dc: wd3
+    site: external
+- name: Cenovus Energy
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: cenovus
+    dc: wd3
+    site: careers
+- name: Favorited
+  slug: favorited
+  ats: ashby  # DISCOVERED
+
+- name: Cohesity
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: cohesity
+    dc: wd5
+    site: Cohesity_Careers
+- name: Maven Clinic
+  slug: mavenclinic
+  ats: greenhouse  # DISCOVERED
+
+- name: thatgamecompany
+  slug: thatgamecompany
+  ats: ashby  # DISCOVERED
+- name: Simple Technology Solutions
+  slug: simpletechnologysolutions
+  ats: greenhouse  # DISCOVERED
+
+- name: Kalshi
+  slug: kalshi
+  ats: ashby  # DISCOVERED
+
+- name: AirCapture
+  slug: aircapture
+  ats: greenhouse  # DISCOVERED
+
+- name: Carnegie Mellon University
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: cmu
+    dc: wd5
+    site: cmu
+
+- name: Niural
+  slug: niural
+  ats: ashby  # DISCOVERED
+- name: Fintual
+  slug: fintual
+  ats: lever  # DISCOVERED
+
+- name: Inceptive
+  slug: inceptive
+  ats: greenhouse  # DISCOVERED
+
+- name: SharkNinja
+  slug: sharkninjaoperatingllc
+  ats: greenhouse  # DISCOVERED
+
+- name: PNC Financial Services
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: pnc
+    dc: wd5
+    site: External
+
+- name: Later
+  slug: later
+  ats: greenhouse  # DISCOVERED
+- name: Hiverge
+  slug: hiverge
+  ats: ashby  # DISCOVERED
+
+- name: Lunon
+  slug: Lunon
+  ats: ashby  # DISCOVERED
+- name: Blackbird
+  slug: blackbird-labs-inc
+  ats: ashby  # DISCOVERED
+- name: Expedia Group
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: expedia
+    dc: wd108
+    site: private
+
+- name: Salesforce
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: salesforce
+    dc: wd12
+    site: Futureforce_NewGradRoles
+
+- name: Accenture
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: accenture
+    dc: wd103
+    site: AccentureCareers
+
+- name: Ciena
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: ciena
+    dc: wd5
+    site: Careers
+
+- name: Blue Origin
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: blueorigin
+    dc: wd5
+    site: blueorigin
+- name: Viggle
+  slug: viggle
+  ats: ashby  # DISCOVERED
+
+- name: Phamily
+  slug: jobsatphamily
+  ats: greenhouse  # DISCOVERED
+
+- name: BCBST
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: bcbst
+    dc: wd1
+    site: external
+
+- name: Astera Labs
+  slug: asteraearlycareer2026
+  ats: greenhouse  # DISCOVERED
+- name: k-ID
+  slug: k-ID
+  ats: ashby  # DISCOVERED
+- name: Liberty University
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: liberty
+    dc: wd5
+    site: lu_job_board_staff
+
+- name: Xaira Therapeutics
+  slug: xairatherapeutics
+  ats: greenhouse  # DISCOVERED
+- name: KRAFTON
+  slug: studiokraftonboard
+  ats: greenhouse  # DISCOVERED
+
+- name: Worcester Polytechnic Institute
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: wpi
+    dc: wd5
+    site: WPI_External_Career_Site
+- name: Center for AI Safety
+  slug: aisafety
+  ats: lever  # DISCOVERED
+
+- name: Integra FEC
+  slug: integra
+  ats: greenhouse  # DISCOVERED
+
+- name: Achievers
+  slug: achievers
+  ats: lever  # DISCOVERED
+
+- name: BrightAI
+  slug: brightai
+  ats: greenhouse  # DISCOVERED
+
+- name: SHEIN
+  slug: shein
+  ats: greenhouse  # DISCOVERED
+
+- name: Fussball Club Cincinnati LLC (“FC Cincinnati”)
+  slug: fccincinnati
+  ats: greenhouse  # DISCOVERED
+
+- name: National Laboratory of the Rockies
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: nrel
+    dc: wd5
+    site: NLR
+
+- name: Altasciences
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: altasciences
+    dc: wd1
+    site: Careers
+
+- name: TMX Group
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: tmx
+    dc: wd3
+    site: TMX_Careers
+
+- name: Hendrick Motorsports
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: hendrick
+    dc: wd5
+    site: HMSCareers
+
+- name: Kabam
+  slug: kabam
+  ats: lever  # DISCOVERED
+
+- name: GE Healthcare
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: gehc
+    dc: wd5
+    site: GEHC_ExternalSite
+
+- name: GRVTY
+  slug: grvty
+  ats: greenhouse  # DISCOVERED
+
+- name: Clera
+  slug: clera
+  ats: ashby  # DISCOVERED
+
+- name: Virtu Financial
+  slug: virtu
+  ats: greenhouse  # DISCOVERED
+
+- name: Celonis
+  slug: celonis
+  ats: greenhouse  # DISCOVERED
+
+- name: Rise8
+  slug: rise8
+  ats: greenhouse  # DISCOVERED
+
+- name: Gumloop
+  slug: Gumloop
+  ats: ashby  # DISCOVERED
+
+- name: Torc Robotics
+  slug: torcrobotics
+  ats: greenhouse  # DISCOVERED
+
+- name: ACLU Kentucky
+  slug: acluinternships
+  ats: greenhouse  # DISCOVERED
+
+- name: PLS
+  slug: plscareers
+  ats: greenhouse  # DISCOVERED
+
+- name: RFCUNY
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: rfcuny
+    dc: wd108
+    site: RFCUNY
+
+- name: Maple Leaf Sports & Entertainment Partnership (MLSE)
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: mlse
+    dc: wd3
+    site: MLSE
+
+- name: The Home Depot
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: homedepot
+    dc: wd5
+    site: CareerDepotCanada
+
+- name: Snap Finance
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: snapfinance
+    dc: wd1
+    site: snap_external_careers
+
+- name: AssetWorks
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: volarisgroup
+    dc: wd3
+    site: GoAssetWorks
+
+- name: Point C
+  slug: pointc
+  ats: greenhouse  # DISCOVERED
+
+- name: KeyBank
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: keybank
+    dc: wd5
+    site: External_Career_Site
+
+- name: Cadence Design Systems
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: cadence
+    dc: wd1
+    site: University_Talent
+
+- name: Binance
+  slug: binance.us
+  ats: ashby  # DISCOVERED
+
+- name: The Walt Disney Company
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: disney
+    dc: wd5
+    site: disneycareerdc
+
+- name: Outmarket AI
+  slug: outmarket
+  ats: ashby  # DISCOVERED
+
+- name: F. Schumacher & Co.
+  slug: fschumacherco
+  ats: greenhouse  # DISCOVERED
+
+- name: CAE
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: cae
+    dc: wd3
+    site: career
+
+- name: University of Virginia
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: uva
+    dc: wd1
+    site: uvastudentjobs
+
+- name: Maxima
+  slug: maxima
+  ats: ashby  # DISCOVERED
+
+- name: Kensington
+  slug: kensingtontours
+  ats: greenhouse  # DISCOVERED
+
+- name: BorgWarner
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: borgwarner
+    dc: wd5
+    site: BorgWarner_Careers
+
+- name: Diversified Automation
+  slug: diversified-automation
+  ats: lever  # DISCOVERED
+
+- name: kos.ai
+  slug: kos.ai
+  ats: ashby  # DISCOVERED
+
+- name: Protech Automotive Solutions
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: calibercollision
+    dc: wd1
+    site: protech
+
+- name: Remarcable
+  slug: remarcable-inc
+  ats: ashby  # DISCOVERED
+
+- name: Climate Corps
+  slug: cc
+  ats: greenhouse  # DISCOVERED
+
+- name: Espa AI
+  slug: espa
+  ats: ashby  # DISCOVERED
+
+- name: AfterQuery
+  slug: AfterQuery
+  ats: ashby  # DISCOVERED
+- name: Alcon
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: alcon
+    dc: wd5
+    site: careers_alcon
+- name: Seven Research
+  slug: sevenresearch
+  ats: greenhouse  # DISCOVERED
+
+- name: DiDi Global
+  slug: didi
+  ats: greenhouse  # DISCOVERED
+
+- name: Iowa State University
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: isu
+    dc: wd1
+    site: IowaStateJobs
+
+- name: Human Computer Lab
+  slug: human-computer-lab
+  ats: ashby  # DISCOVERED
+- name: The Information Lab
+  slug: theinformationlab
+  ats: lever  # DISCOVERED
+
+- name: Pika
+  slug: pika
+  ats: ashby  # DISCOVERED
+
+- name: Target
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: target
+    dc: wd5
+    site: targetcareers
+
+- name: Advocate Health Care
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: aah
+    dc: wd5
+    site: External
+
+- name: Intermountain Healthcare
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: imh
+    dc: wd108
+    site: IntermountainCareers
+
+- name: Citi
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: citi
+    dc: wd5
+    site: 2
+
+- name: Blackstone
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: blackstone
+    dc: wd1
+    site: Blackstone_Campus_Careers
+- name: Loblaw Companies
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: myview
+    dc: wd3
+    site: paradox_careers
+- name: McKesson
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: mckesson
+    dc: wd3
+    site: External_Careers
+
+- name: Traackr
+  slug: traackr
+  ats: lever  # DISCOVERED
+
+- name: Two Six Technologies
+  slug: twosixtechnologies
+  ats: greenhouse  # DISCOVERED
+
+- name: Moment Energy
+  slug: momentenergy
+  ats: greenhouse  # DISCOVERED
+
+- name: Kpler
+  slug: kpler
+  ats: lever  # DISCOVERED
+
+- name: Bot Auto
+  slug: botauto
+  ats: greenhouse  # DISCOVERED
+- name: Centific
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: centific
+    dc: wd1
+    site: Centific_Global
+
+- name: Travelers
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: travelers
+    dc: wd5
+    site: External
+
+- name: AtkinsRéalis
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: slihrms
+    dc: wd3
+    site: careers
+
+- name: Cerence
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: cerence
+    dc: wd5
+    site: Cerence
+- name: McMaster-Carr
+  slug: mcmastercarr
+  ats: greenhouse  # DISCOVERED
+
+- name: Sentra
+  slug: sentra
+  ats: ashby  # DISCOVERED
+
+- name: State of North Carolina
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: nc
+    dc: wd108
+    site: NC_Careers
+
+- name: Sezzle
+  slug: sezzle
+  ats: greenhouse  # DISCOVERED
+- name: Moss & Associates
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: mosscm
+    dc: wd1
+    site: moss_careers
+
+- name: University of Maryland - College Park
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: umd
+    dc: wd1
+    site: UMCP
+
+- name: Visa
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: visa
+    dc: wd5
+    site: Visa
+
+- name: CTGT
+  slug: ctgt
+  ats: ashby  # DISCOVERED
+
+- name: Droyd Robotics
+  slug: droyd
+  ats: ashby  # DISCOVERED
+
+- name: Verne Robotics
+  slug: Verne%20Robotics
+  ats: ashby  # DISCOVERED
+- name: Function Health
+  slug: function-health
+  ats: gem  # DISCOVERED
+- name: Flow
+  slug: flowlife
+  ats: lever  # DISCOVERED
+
+- name: Freeform
+  slug: freeformfuturecorp
+  ats: greenhouse  # DISCOVERED
+- name: Capital One
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: capitalone
+    dc: wd12
+    site: Capital_One
+- name: University of Nevada, Reno
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: nshe
+    dc: wd1
+    site: UNR-external
+
+- name: Ada
+  slug: ada18
+  ats: greenhouse  # DISCOVERED
+
+- name: CSL
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: csl
+    dc: wd1
+    site: CSL_External
+
+- name: Everfox
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: evergreenix
+    dc: wd1
+    site: external-careers2
+- name: Orennia
+  slug: orennia
+  ats: greenhouse  # DISCOVERED
+
+- name: Marshall Wace
+  slug: mwinternshipprogram
+  ats: greenhouse  # DISCOVERED
+
+- name: Global Infrastructure
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: gi
+    dc: wd1
+    site: Global_Infrastructure
+- name: GIA
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: gia
+    dc: wd1
+    site: GIA
+
+- name: Horizon Industries
+  slug: horizonindustrieslimited
+  ats: greenhouse  # DISCOVERED
+
+- name: 1X
+  slug: 1x
+  ats: ashby  # DISCOVERED
+
+- name: University of British Columbia
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: ubc
+    dc: wd10
+    site: ubcstaffjobs
+
+- name: Texas A&M International University
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: tamus
+    dc: wd1
+    site: TAMIU_Student_Employment
+
+- name: Harris Computer
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: harriscomputer
+    dc: wd3
+    site: 1
+
+- name: Amgen
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: amgen
+    dc: wd1
+    site: careers
+
+- name: Ferrovial
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: ferrovial
+    dc: wd3
+    site: ferrovial_career_site
+
+- name: Democratic Governors Association
+  slug: dga
+  ats: lever  # DISCOVERED
+
+- name: Banner Health
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: bannerhealth
+    dc: wd108
+    site: Careers
+
+- name: OLG
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: olg
+    dc: wd3
+    site: Careers-Students
+
+- name: Innodata
+  slug: innodatainc
+  ats: greenhouse  # DISCOVERED
+- name: Draper
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: draper
+    dc: wd5
+    site: Draper_Careers
+
+- name: Datasite
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: datasite
+    dc: wd1
+    site: datasite
+
+- name: Hone Health
+  slug: honehealth
+  ats: greenhouse  # DISCOVERED
+
+- name: Ontic
+  slug: Ontic
+  ats: ashby  # DISCOVERED
+
+- name: Flow Traders
+  slug: flowtraders
+  ats: greenhouse  # DISCOVERED
+
+- name: NAV CANADA
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: navcanada
+    dc: wd10
+    site: NAV_Careers
+- name: Sentara Health
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: sentara
+    dc: wd1
+    site: SCS
+
+- name: CACI
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: caci
+    dc: wd1
+    site: external
+- name: Pylon
+  slug: pylon-labs
+  ats: ashby  # DISCOVERED
+
+- name: Uber Freight
+  slug: uberfreight
+  ats: greenhouse  # DISCOVERED
+
+- name: Brevium
+  slug: brevium
+  ats: greenhouse  # DISCOVERED
+
+- name: Vital Lyfe
+  slug: vital-lyfe
+  ats: ashby  # DISCOVERED
+
+- name: ALFA LAVAL
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: alfalaval
+    dc: wd3
+    site: Alfa_Laval_jobs
+- name: OpenGov
+  slug: opengov
+  ats: ashby  # DISCOVERED
+
+- name: Reflect Orbital
+  slug: reflect-orbital
+  ats: ashby  # DISCOVERED
+
+- name: Serval
+  slug: Serval
+  ats: ashby  # DISCOVERED
+
+- name: Moog
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: moog
+    dc: wd5
+    site: moog_external_career_site
+
+- name: Acceldata
+  slug: acceldata
+  ats: lever  # DISCOVERED
+
+- name: Great Gray
+  slug: great-gray-group
+  ats: lever  # DISCOVERED
+
+- name: Chevron Corporation
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: chevron
+    dc: wd5
+    site: University
+
+- name: Arrowstreet Capital
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: arrowstreetcapital
+    dc: wd5
+    site: Campus_Careers
+
+- name: World Surf League
+  slug: worldsurfleague
+  ats: greenhouse  # DISCOVERED
+
+- name: U.S. Bank
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: usbank
+    dc: wd1
+    site: US_Bank_Careers
+
+- name: City of Aurora
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: auroragov
+    dc: wd1
+    site: careers
+
+- name: Adaptive Security
+  slug: adaptivesecurity
+  ats: ashby  # DISCOVERED
+
+- name: BDO Canada
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: bdo
+    dc: wd3
+    site: BDO
+
+- name: Southern New Hampshire University
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: snhu
+    dc: wd503
+    site: External_Career_Site
+
+- name: Persona AI
+  slug: persona.ai
+  ats: ashby  # DISCOVERED
+
+- name: Arizona State University
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: asuep
+    dc: wd5
+    site: ASUEP
+
+- name: QuantCo
+  slug: quantco-
+  ats: lever  # DISCOVERED
+
+- name: Orbital Industries
+  slug: orbitalindustries
+  ats: ashby  # DISCOVERED
+
+- name: Argmax
+  slug: argmax
+  ats: greenhouse  # DISCOVERED
+
+- name: Voloridge
+  slug: voloridgeinvestmentmanagement
+  ats: greenhouse  # DISCOVERED
+
+- name: Papa John's
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: papajohns
+    dc: wd1
+    site: papajohnscareers
+
+- name: Five Rings Capital
+  slug: fiveringsllc
+  ats: greenhouse  # DISCOVERED
+
+- name: Custom Computer Specialists
+  slug: customcomputerspecialists
+  ats: greenhouse  # DISCOVERED
+
+- name: General Atlantic
+  slug: generalatlantic
+  ats: greenhouse  # DISCOVERED
+
+- name: Scopely
+  slug: scopely
+  ats: greenhouse  # DISCOVERED
+
+- name: Circleback
+  slug: circleback
+  ats: ashby  # DISCOVERED
+
+- name: BlackRock
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: blackrock
+    dc: wd1
+    site: BlackRock_Early_Careers_Program
+
+- name: Constellation Space
+  slug: constellationspace
+  ats: ashby  # DISCOVERED
+
+- name: Beacon Software
+  slug: beaconsoftware
+  ats: ashby  # DISCOVERED
+
+- name: RAVL
+  slug: ravl_io
+  ats: lever  # DISCOVERED
+
+- name: Evonik
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: evonik
+    dc: wd3
+    site: External_Careers
+
+- name: Revvity
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: revvity
+    dc: wd103
+    site: External
+
+- name: M&T Bank
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: mtb
+    dc: wd5
+    site: Campus
+
+- name: Compassion International
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: compassion
+    dc: wd5
+    site: CompassionCareersPrivateLink
+
+- name: DataRobot
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: datarobot
+    dc: wd1
+    site: en-US
+
+- name: The Trade Desk
+  slug: thetradedesk
+  ats: greenhouse  # DISCOVERED
+
+- name: Motorola
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: motorolasolutions
+    dc: wd5
+    site: Careers
+
+- name: Sparksoft
+  slug: sparksoftcorporation
+  ats: greenhouse  # DISCOVERED
+
+- name: Cybernetic Labs
+  slug: netic
+  ats: ashby  # DISCOVERED
+
+- name: Prime Intellect
+  slug: PrimeIntellect
+  ats: ashby  # DISCOVERED
+
+- name: Semtech
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: semtech
+    dc: wd1
+    site: SemtechCareers
+
+- name: GeoComply
+  slug: geocomply-2
+  ats: lever  # DISCOVERED
+
+- name: Torch Technologies
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: starfish
+    dc: wd501
+    site: Careers
+
+- name: Signify
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: lighting
+    dc: wd3
+    site: jobs-and-careers
+
+- name: CuspAI
+  slug: cuspai
+  ats: ashby  # DISCOVERED
+
+- name: Analytical Mechanics Associates
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: amainc
+    dc: wd12
+    site: ama_careers
+
+- name: Composio
+  slug: composio
+  ats: ashby  # DISCOVERED
+
+- name: Rehlko
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: rehlko
+    dc: wd12
+    site: Reh
+
+- name: City of Charlotte
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: charlottenc
+    dc: wd12
+    site: citgov
+
+- name: Cincinnati Children’s Hospital and Medical Center
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: cincinnatichildrens
+    dc: wd5
+    site: careersatcincinnatichildrens
+- name: Mistral AI
+  slug: mistral.ai
+  ats: ashby  # DISCOVERED
+
+- name: Pine Rest
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: pinerest
+    dc: wd5
+    site: en-US
+
+- name: Sierra Nevada Corporation
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: snc
+    dc: wd1
+    site: snc_external_career_site
+
+- name: ASM Global
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: asmglobal
+    dc: wd1
+    site: careers
+
+- name: Jain Global
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: jainglobal
+    dc: wd5
+    site: ExternalSite
+
+- name: Bio-Techne
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: biotechne
+    dc: wd5
+    site: en-US
+
+- name: Hewlett Packard (HP)
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: hp
+    dc: wd5
+    site: EXTEU-AC-CareerSite
+
+- name: Techtronic Industries
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: tti
+    dc: wd1
+    site: tti_pe
+
+- name: SS&C
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: ssctech
+    dc: wd1
+    site: ssctechnologies
+
+- name: Applied Materials
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: amat
+    dc: wd1
+    site: External
+
+- name: Thermo Fisher Scientific
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: thermofisher
+    dc: wd5
+    site: ThermoFisherCareers
+
+- name: CME Group
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: cmegroup
+    dc: wd1
+    site: en-US
+
+- name: Axos Bank
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: axos
+    dc: wd5
+    site: Axos
+
+- name: Unisys
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: unisys
+    dc: wd5
+    site: en-US
+
+- name: Louisiana State University (LSU)
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: lsu
+    dc: wd1
+    site: lsuwaiver
+
+- name: Geisinger
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: geisinger
+    dc: wd5
+    site: geisingerexternal
+
+- name: Desjardins Group
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: desjardins
+    dc: wd10
+    site: Desjardins
+
+- name: Cisive
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: cisive
+    dc: wd108
+    site: Cisive
+
+- name: First Quality
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: firstquality
+    dc: wd5
+    site: firstquality
+
+- name: Jade Global
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: jadeglobal
+    dc: wd5
+    site: en-US
+
+- name: Ohio State University
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: osu
+    dc: wd1
+    site: OSUCareers
+
+- name: Stevens Institute of Technology
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: stevens
+    dc: wd5
+    site: External
+
+- name: Veralto
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: veralto
+    dc: wd1
+    site: hachjobs
+
+- name: PGIM
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: pru
+    dc: wd5
+    site: pgim_careers
+
+- name: Circle K
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: circlek
+    dc: wd3
+    site: circlekstorejobs
+
+- name: Telesat
+  slug: telesat
+  ats: lever  # DISCOVERED
+
+- name: Vega Investment Technologies
+  slug: vega
+  ats: ashby  # DISCOVERED
+
+- name: Ditto
+  slug: ditto
+  ats: ashby  # DISCOVERED
+
+- name: Odin Dynamics, Inc
+  slug: odin-dynamics
+  ats: ashby  # DISCOVERED
+
+- name: Outpost Technologies
+  slug: outpostnow
+  ats: ashby  # DISCOVERED
+
+- name: Fab2
+  slug: fab2
+  ats: ashby  # DISCOVERED
+
+- name: Kirin
+  slug: kirin
+  ats: ashby  # DISCOVERED
+
+- name: Zuru
+  slug: zuru
+  ats: ashby  # DISCOVERED
+
+- name: Bloxd
+  slug: bloxd
+  ats: ashby  # DISCOVERED
+
+- name: Veeda AI
+  slug: veeda-labs
+  ats: ashby  # DISCOVERED
+
+- name: Varick Agents
+  slug: varick-agents
+  ats: ashby  # DISCOVERED
+
+- name: NeoCognition
+  slug: neocognition
+  ats: ashby  # DISCOVERED
+
+- name: k-ID
+  slug: k-id
+  ats: ashby  # DISCOVERED
+
+- name: Phonely
+  slug: phonely
+  ats: ashby  # DISCOVERED
+
+- name: NationGraph
+  slug: nationgraph
+  ats: ashby  # DISCOVERED
+
+- name: Bild AI
+  slug: bild-ai
+  ats: ashby  # DISCOVERED
+
+- name: GenMD
+  slug: genmd
+  ats: ashby  # DISCOVERED
+
+- name: Hubs.is
+  slug: hubs.is
+  ats: ashby  # DISCOVERED
+
+- name: Frontier Health
+  slug: frontier-health
+  ats: ashby  # DISCOVERED
+
+- name: Revise Robotics
+  slug: reviserobotics
+  ats: ashby  # DISCOVERED
+
+- name: Phonic
+  slug: phonic
+  ats: ashby  # DISCOVERED
+
+- name: Terranova
+  slug: terranova
+  ats: ashby  # DISCOVERED
+
+- name: Georgian Partners Growth
+  slug: georgian
+  ats: ashby  # DISCOVERED
+
+- name: Phlair
+  slug: phlair
+  ats: ashby  # DISCOVERED
+
+- name: Polymath
+  slug: polymath
+  ats: ashby  # DISCOVERED
+
+- name: Kinetic Systems
+  slug: kineticsystems
+  ats: ashby  # DISCOVERED
+
+- name: Monogram
+  slug: monogram
+  ats: ashby  # DISCOVERED
+
+- name: Gritt Robotics Inc
+  slug: gritt
+  ats: ashby  # DISCOVERED
+
+- name: Vmax AI Corp
+  slug: vmax
+  ats: ashby  # DISCOVERED
+
+- name: Architect Labs
+  slug: architect
+  ats: ashby  # DISCOVERED
+
+- name: Oligo Space
+  slug: oligo
+  ats: ashby  # DISCOVERED
+
+- name: Spacial AI
+  slug: spacial
+  ats: ashby  # DISCOVERED
+
+- name: Teledyne
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: flir
+    dc: wd1
+    site: flircareers
+
+- name: iHeartMedia
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: iheartmedia
+    dc: wd5
+    site: External_iHM
+
+- name: Argonne National Laboratory
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: argonne
+    dc: wd1
+    site: EDU_PUB
+
+- name: Ivy Tech Community College
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: ivytech
+    dc: wd1
+    site: ivy_tech_careers
+
+- name: International Rescue Committee (IRC)
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: theirc
+    dc: wd1
+    site: en-US
+
+- name: Colonial Pipeline Company
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: colpipe
+    dc: wd1
+    site: Search
+
+- name: UMB
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: umb
+    dc: wd1
+    site: UMBExternal
+
+- name: Littelfuse
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: littelfuse
+    dc: wd1
+    site: Littelfuse-Careers
+
+- name: Analog Devices
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: analogdevices
+    dc: wd1
+    site: External
+
+- name: Excel Sports Management
+  slug: excelsportsmanagement
+  ats: greenhouse  # DISCOVERED
+
+- name: Chicago Trading Company
+  slug: ctccampusboard
+  ats: greenhouse  # DISCOVERED
+
+- name: Leidos
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: leidos
+    dc: wd5
+    site: External
+
+- name: Humana
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: humana
+    dc: wd5
+    site: humana_external_career_site
+
+- name: ROCKWOOL Group
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: rockwoolgroup
+    dc: wd3
+    site: ROCKWOOL
+
+- name: ShyftLabs
+  slug: shyftlabs
+  ats: lever  # DISCOVERED
+
+- name: Castleton Commodities International
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: osv-cci
+    dc: wd1
+    site: en-US
+
+- name: Kepler Communications
+  slug: kepler
+  ats: lever  # DISCOVERED
+
+- name: Varian
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: onehealthineers
+    dc: wd3
+    site: SHSJB
+
+- name: OpusClip
+  slug: opusclip
+  ats: ashby  # DISCOVERED
+
+- name: RSM
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: rsm
+    dc: wd1
+    site: RSMCareers
+
+- name: Warner Bros.
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: warnerbros
+    dc: wd5
+    site: global
+
+- name: T. Rowe Price
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: troweprice
+    dc: wd5
+    site: en-US
+
+- name: Brandeis University
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: brandeis
+    dc: wd5
+    site: en-US
+
+- name: G-Research
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: gresearch
+    dc: wd103
+    site: G-Research
+
+- name: Vizient
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: vizient
+    dc: wd1
+    site: Vizient_Careers
+
+- name: Appian
+  slug: appian
+  ats: greenhouse  # DISCOVERED
+
+- name: Anthelion Capital
+  slug: anthelioncap
+  ats: ashby  # DISCOVERED
+
+- name: Group 1001
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: group1001wd
+    dc: wd5
+    site: careers
+
+- name: Quadrillion
+  slug: quadrillion-labs
+  ats: ashby  # DISCOVERED
+
+- name: PDT Partners
+  slug: pdtpartners
+  ats: greenhouse  # DISCOVERED
+
+- name: City of Austin
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: austintexas
+    dc: wd5
+    site: COA_Careers
+- name: Axon
+  slug: axontalentcommunity
+  ats: greenhouse  # DISCOVERED
+
+- name: Jackson
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: jackson
+    dc: wd1
+    site: jackson_campus
+
+- name: Becton Dickinson
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: bdx
+    dc: wd1
+    site: US_EARLY_TALENT_SITE
+
+- name: Toshiba Global Commerce
+  slug: toshibaglobalcommercesolutions
+  ats: greenhouse  # DISCOVERED
+
+- name: TJX
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: tjx
+    dc: wd1
+    site: tjx_external
+
+- name: CCC Intelligent Solutions
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: cccis
+    dc: wd1
+    site: broadbean_external
+
+- name: GlobalFoundries
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: globalfoundries
+    dc: wd1
+    site: External
+
+- name: Apptronik
+  slug: apptronik
+  ats: greenhouse  # DISCOVERED
+
+- name: Waystar
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: waystar
+    dc: wd1
+    site: Waystar
+
+- name: Conagra Brands
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: conagrabrands
+    dc: wd1
+    site: Careers_US
+- name: Inductive Bio
+  slug: inductive-bio
+  ats: ashby  # DISCOVERED
+
+- name: Axis Capital
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: axiscapital
+    dc: wd1
+    site: axiscareers
+
+- name: Assurant
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: assurant
+    dc: wd1
+    site: External_Limited_Posting
+
+- name: First Bank & Trust
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: bankeasy
+    dc: wd5
+    site: bank-easy-job-openings
+
+- name: FTI Consulting
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: fticonsulting
+    dc: wd108
+    site: FTIConsultingCareersPrivate
+
+- name: XTX Markets
+  slug: xtxmarketstechnologies
+  ats: greenhouse  # DISCOVERED
+- name: Voltus
+  slug: voltus
+  ats: lever  # DISCOVERED
+
+- name: SiFive
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: sifive
+    dc: wd1
+    site: en-US
+
+- name: MSI
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: baldwin
+    dc: wd1
+    site: MSI
+
+- name: Richemont
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: richemont
+    dc: wd3
+    site: richemont
+
+- name: Euronext
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: hrhub
+    dc: wd3
+    site: Euronext_Career_Page
+
+- name: CVS Health
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: cvshealth
+    dc: wd1
+    site: Private_Postings_Intern_Conversion_ONLY
+
+- name: Canadian Tire
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: canadiantirecorporation
+    dc: wd3
+    site: Enterprise_External_Careers_Site
+
+- name: Redwood Materials
+  slug: redwoodmaterials
+  ats: greenhouse  # DISCOVERED
+
+- name: RapDev
+  slug: rapdev
+  ats: ashby  # DISCOVERED
+- name: Forus
+  slug: forus
+  ats: ashby  # DISCOVERED
+
+- name: CALSTART
+  slug: calstart
+  ats: lever  # DISCOVERED
+
+- name: Autostore
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: autostore
+    dc: wd3
+    site: autostore
+
+- name: University of Rochester
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: rochester
+    dc: wd5
+    site: UR_Staff
+
+- name: GoDaddy
+  slug: eventsandinterns
+  ats: greenhouse  # DISCOVERED
+
+- name: University of Virginia Investment Management Company (UVIMCO)
+  slug: uvimco
+  ats: greenhouse  # DISCOVERED
+- name: Neighbor
+  slug: neighbor
+  ats: lever  # DISCOVERED
+
+- name: Golden Pet Brands
+  slug: goldenpetbrands
+  ats: greenhouse  # DISCOVERED
+
+- name: Melius
+  slug: melius
+  ats: ashby  # DISCOVERED
+
+- name: Arizona State University
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: asu
+    dc: wd1
+    site: ASUStaffCareers
+
+- name: Heliux
+  slug: heliux
+  ats: ashby  # DISCOVERED
+
+- name: Colonist
+  slug: colonist
+  ats: ashby  # DISCOVERED
+
+- name: Exclusive Networks
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: exclusivenetworks
+    dc: wd103
+    site: Exclusive-Networks-Career
+
+- name: CLEAResult
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: clearesult
+    dc: wd1
+    site: CLEAResult_External_Careers
+
+- name: Genworth Financial
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: gnw
+    dc: wd1
+    site: GNW
+
+- name: PSECU
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: psecu
+    dc: wd12
+    site: PSECU
+
+- name: InstaLILY
+  slug: instalilyai
+  ats: greenhouse  # DISCOVERED
+
+- name: New York Post Holdings
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: dowjones
+    dc: wd1
+    site: New_York_Post_Careers
+
+- name: Maven Securities
+  slug: mavensecuritiesholdingltd
+  ats: greenhouse  # DISCOVERED
+
+- name: Zello
+  slug: Zello
+  ats: ashby  # DISCOVERED
+- name: Vendelux
+  slug: vendelux
+  ats: ashby  # DISCOVERED
+
+- name: Thomson Reuters
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: thomsonreuters
+    dc: wd5
+    site: en-US
+
+- name: Mizuho Securities USA
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: mizuho
+    dc: wd1
+    site: Mizuho_Confidential
+
+- name: Junior AI
+  slug: junior
+  ats: ashby  # DISCOVERED
+
+- name: Egra
+  slug: egra
+  ats: ashby  # DISCOVERED
+
+- name: Fluency
+  slug: fluency
+  ats: ashby  # DISCOVERED
+
+- name: Roam
+  slug: tryroam
+  ats: ashby  # DISCOVERED
+
+- name: Firetiger
+  slug: firetiger
+  ats: ashby  # DISCOVERED
+
+- name: Eragon
+  slug: eragon
+  ats: ashby  # DISCOVERED
+
+- name: Dexmate
+  slug: dexmate
+  ats: ashby  # DISCOVERED
+
+- name: General Intuition &amp; Medal
+  slug: generalintuition-medal
+  ats: ashby  # DISCOVERED
+
+- name: Nexstar
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: nexstar
+    dc: wd5
+    site: nexstar
+
+- name: Sweatpals
+  slug: sweatpals
+  ats: ashby  # DISCOVERED
+
+- name: Alljoined
+  slug: alljoined
+  ats: ashby  # DISCOVERED
+
+- name: Zettabyte
+  slug: zettabyte-space
+  ats: ashby  # DISCOVERED
+
+- name: Northeastern University
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: northeastern
+    dc: wd1
+    site: careers
+
+- name: Kastle AI
+  slug: kastle
+  ats: ashby  # DISCOVERED
+
+- name: Centerstone
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: centerstone
+    dc: wd5
+    site: centerstonecareers
+
+- name: NORY
+  slug: nory-co
+  ats: ashby  # DISCOVERED
+
+- name: Trend Micro
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: trendmicro
+    dc: wd3
+    site: External
+
+- name: American Electric Power
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: aep
+    dc: wd1
+    site: AEPCareerSite
+
+- name: Sony Pictures Entertainment
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: spe
+    dc: wd1
+    site: en-US
+
+- name: HPR (Hyannis Port Research)
+  slug: hyannisportresearch
+  ats: greenhouse  # DISCOVERED
+
+- name: Postman
+  slug: postman
+  ats: greenhouse  # DISCOVERED
+
+- name: Medtronic
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: medtronic
+    dc: wd1
+    site: redeploymentmedtroniccareers
+
+- name: ConocoPhillips
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: conocophillips
+    dc: wd1
+    site: External
+
+- name: Airbus
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: ag
+    dc: wd3
+    site: Airbus
+
+- name: Yotta Labs
+  slug: yotta
+  ats: ashby  # DISCOVERED
+
+- name: The Coca-Cola Company
+  ats: workday  # DISCOVERED
+  workday:
+    tenant: coke
+    dc: wd1
+    site: coca-cola-careers

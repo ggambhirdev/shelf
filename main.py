@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Orchestrator: runs all scrapers, applies filters, deduplicates, writes output."""
+import argparse
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
@@ -16,6 +19,7 @@ from scrapers import (
 import filters
 import dedup
 import output
+import discover
 
 console = Console()
 
@@ -39,10 +43,16 @@ DEFAULT_CONFIG = {
     'max_results_per_run': 200,
     'rate_limit_sleep': 0.5,
     'notify_webhook': '',
-    'locations_filter': [],
-    'us_locations_only': True,
     'skip_vc_boards': False,
     'skip_simplifyjobs': False,
+    # None = use scrapers.simplifyjobs.DEFAULT_LISTINGS_URL.
+    'simplifyjobs_listings_url': None,
+    'max_workers': 40,
+    'max_concurrent_per_ats': 3,
+    # Title/keyword/location filtering lives under `filters:`. See
+    # filters.py for the shipped defaults and examples/infra.yaml for a
+    # narrower profile. Omitted keys fall back to those defaults.
+    'filters': {},
 }
 
 
@@ -59,10 +69,45 @@ def load_companies() -> list[dict]:
     return [c for c in companies if c.get('ats') in ATS_SCRAPERS]
 
 
+def load_unverified(path: Path = COMPANIES_PATH) -> list[dict]:
+    """Return entries flagged `# UNVERIFIED` in companies.yaml.
+
+    The flag is a YAML *comment*, so it's invisible to yaml.safe_load and has
+    to be read off the raw text. Scans line by line, tracking the current
+    `- name:` block and the `ats:` within it.
+    """
+    unverified: list[dict] = []
+    name: str | None = None
+    ats = ''
+    flagged = False
+
+    def flush():
+        if name and flagged:
+            unverified.append({'name': name, 'ats': ats or 'unknown'})
+
+    for raw in path.read_text().splitlines():
+        stripped = raw.strip()
+        if stripped.startswith('- name:'):
+            flush()
+            name = stripped[len('- name:'):].strip()
+            ats = ''
+            flagged = 'UNVERIFIED' in raw.upper()
+            continue
+        if name is None:
+            continue
+        if 'UNVERIFIED' in raw.upper():
+            flagged = True
+        if stripped.startswith('ats:'):
+            ats = stripped[len('ats:'):].split('#')[0].strip()
+
+    flush()
+    return unverified
+
+
 def is_recent(posted_date: str | None, recency_days: int) -> bool:
     """True if posted_date is within the last `recency_days` days.
 
-    Postings with no parseable date are kept — better to show an
+    Postings with no parseable date are kept: it's better to show an
     undated posting than silently drop it.
     """
     if not posted_date:
@@ -74,30 +119,76 @@ def is_recent(posted_date: str | None, recency_days: int) -> bool:
     return (date.today() - posted) <= timedelta(days=recency_days)
 
 
-def run_ats_scrapers(companies: list[dict], rate_limit_sleep: float) -> tuple[list[dict], dict]:
-    """Fetch postings from every Tier 1 ATS company.
-
-    Returns (all_postings, source_counts). A single company's failure is
-    logged and skipped, not fatal.
-    """
-    all_postings = []
-    source_counts = {name: 0 for name in ATS_SCRAPERS}
-
-    for company in track(companies, description="Scraping ATS companies...", console=console):
-        fetch = ATS_SCRAPERS[company['ats']]
+def _scrape_one_ats(company: dict, fetch_fn, semaphore: threading.Semaphore, rate_limit_sleep: float) -> tuple[str, list[dict], dict, bool]:
+    with semaphore:
+        error = False
         try:
-            postings = fetch(company)
+            postings = fetch_fn(company)
         except Exception as exc:
-            console.print(
-                f"[yellow]warning:[/yellow] {company['name']} ({company['ats']}) failed: {exc}"
-            )
+            console.print(f"[yellow]warning:[/yellow] {company['name']} ({company['ats']}) failed: {exc}")
             postings = []
-
-        all_postings.extend(postings)
-        source_counts[company['ats']] += len(postings)
+            error = True
         time.sleep(rate_limit_sleep)
+    return company['ats'], postings, company, error
 
-    return all_postings, source_counts
+
+def run_ats_scrapers(
+    companies: list[dict],
+    rate_limit_sleep: float,
+    max_workers: int = 40,
+    max_concurrent_per_ats: int = 3,
+) -> tuple[list[dict], dict, list[dict]]:
+    """Fetch postings from every Tier 1 ATS company concurrently.
+
+    Each ATS type is capped at max_concurrent_per_ats simultaneous requests
+    to avoid hammering shared-host endpoints.
+    All ATS types run in parallel with each other.
+
+    Returns (all_postings, source_counts, problem_companies) where
+    problem_companies are those that errored or returned zero jobs.
+    """
+    ats_types = {c['ats'] for c in companies}
+    sems = {ats: threading.Semaphore(max_concurrent_per_ats) for ats in ats_types}
+
+    all_postings: list[dict] = []
+    source_counts = {name: 0 for name in ATS_SCRAPERS}
+    problem_companies: list[dict] = []
+
+    with ThreadPoolExecutor(max_workers=max_workers) as executor:
+        futures = {
+            executor.submit(_scrape_one_ats, c, ATS_SCRAPERS[c['ats']], sems[c['ats']], rate_limit_sleep): c
+            for c in companies
+        }
+        for future in track(as_completed(futures), total=len(companies), description="Scraping ATS companies...", console=console):
+            ats_type, postings, company, error = future.result()
+            all_postings.extend(postings)
+            source_counts[ats_type] += len(postings)
+            if error or len(postings) == 0:
+                problem_companies.append({
+                    'name': company['name'],
+                    'ats': company['ats'],
+                    'reason': 'error' if error else 'zero_jobs',
+                })
+
+    return all_postings, source_counts, problem_companies
+
+
+def mark_unresponsive(names: list[str], path: Path) -> int:
+    """Insert `  unresponsive: true` after each matching `- name: ...` line."""
+    lines = path.read_text().splitlines(keepends=True)
+    name_set = set(names)
+    marked = 0
+    i = 0
+    while i < len(lines):
+        for name in name_set:
+            if lines[i].rstrip('\n').rstrip() == f'- name: {name}':
+                if i + 1 >= len(lines) or 'unresponsive: true' not in lines[i + 1]:
+                    lines.insert(i + 1, '  unresponsive: true\n')
+                    marked += 1
+                break
+        i += 1
+    path.write_text(''.join(lines))
+    return marked
 
 
 def run_vc_boards() -> tuple[list[dict], dict]:
@@ -120,26 +211,68 @@ def run_vc_boards() -> tuple[list[dict], dict]:
     return all_postings, source_counts
 
 
-def run_simplifyjobs() -> list[dict]:
-    """Fetch Tier 4 SimplifyJobs fallback listings."""
+def run_simplifyjobs(listings_url: str | None = None) -> list[dict]:
+    """Fetch Tier 3 SimplifyJobs fallback listings."""
     try:
-        return simplifyjobs.fetch()
+        return simplifyjobs.fetch(listings_url)
     except Exception as exc:
         console.print(f"[yellow]warning:[/yellow] SimplifyJobs fetch failed: {exc}")
         return []
 
 
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Job scraper orchestrator")
+    parser.add_argument(
+        '-t',
+        '--tier',
+        nargs='+',
+        choices=['ats', 'vc', 'simplify'],
+        default=['ats', 'vc', 'simplify'],
+        metavar='TIER',
+        help="Which tiers to run: ats, vc, simplify (default: all). E.g. -t ats vc",
+    )
+    parser.add_argument(
+        '-c',
+        '--check-ats',
+        action='store_true',
+        help="Write output/ats-health.md listing companies that errored, returned 0 jobs, or are unverified; also marks them unresponsive: true in companies.yaml",
+    )
+    parser.add_argument(
+        '-d',
+        '--discovery',
+        action='store_true',
+        help="Append newly-discovered companies from vc/simplify posting URLs to companies.yaml.",
+    )
+    return parser.parse_args()
+
+
 def main():
+    args = parse_args()
+    tiers = set(args.tier)
+
     config = load_config()
-    companies = load_companies()
-    console.print(f"[bold]Loaded {len(companies)} companies[/bold] (greenhouse/lever/ashby/gem/smartrecruiters/workday/eightfold/phenom)")
+    all_postings: list[dict] = []
+    source_counts: dict = {}
 
-    # Tier 1
-    all_postings, source_counts = run_ats_scrapers(companies, config['rate_limit_sleep'])
-    console.print(f"Fetched {len(all_postings)} ATS postings")
+    problem_companies: list[dict] = []
 
-    # Tier 2
-    if not config.get('skip_vc_boards'):
+    # Tier 1 - direct ATS
+    if 'ats' in tiers:
+        companies = load_companies()
+        console.print(f"[bold]Loaded {len(companies)} companies[/bold] (greenhouse/lever/ashby/gem/smartrecruiters/workday/eightfold/phenom)")
+        ats_postings, ats_counts, ats_problems = run_ats_scrapers(
+            companies,
+            config['rate_limit_sleep'],
+            config['max_workers'],
+            config['max_concurrent_per_ats'],
+        )
+        all_postings.extend(ats_postings)
+        source_counts.update(ats_counts)
+        problem_companies.extend(ats_problems)
+        console.print(f"Fetched {len(ats_postings)} ATS postings")
+
+    # Tier 2 - VC boards
+    if 'vc' in tiers and not config.get('skip_vc_boards'):
         console.print("Scraping VC boards (a16z, Sequoia, YC)...")
         vc_postings, vc_counts = run_vc_boards()
         all_postings.extend(vc_postings)
@@ -148,21 +281,42 @@ def main():
             f"  a16z: {vc_counts['a16z']}  Sequoia: {vc_counts['sequoia']}  YC: {vc_counts['yc']}"
         )
 
-    # Tier 4
-    if not config.get('skip_simplifyjobs'):
+    # Tier 3 - SimplifyJobs
+    if 'simplify' in tiers and not config.get('skip_simplifyjobs'):
         console.print("Fetching SimplifyJobs listings...")
-        sj_postings = run_simplifyjobs()
+        sj_postings = run_simplifyjobs(config.get('simplifyjobs_listings_url'))
         all_postings.extend(sj_postings)
         source_counts['simplifyjobs'] = len(sj_postings)
         console.print(f"  SimplifyJobs: {len(sj_postings)} active listings")
+        if not sj_postings:
+            console.print(
+                "  [yellow]0 listings - the repo name changes each hiring cycle; "
+                "check `simplifyjobs_listings_url` in config.yaml.[/yellow]"
+            )
 
     console.print(f"[bold]Total fetched: {len(all_postings)}[/bold]")
 
-    intern_postings = filters.filter_postings(
-        all_postings,
-        config.get('locations_filter'),
-        config.get('us_locations_only', True),
-    )
+    # Auto-discover new companies from vc/simplify posting URLs. Opt-in via
+    # --discovery because it rewrites companies.yaml, and a tracked file
+    # changing as a side effect of a normal run is a surprise.
+    if args.discovery:
+        if not tiers & {'vc', 'simplify'}:
+            console.print(
+                "[yellow]--discovery needs the vc or simplify tier — those are the "
+                "aggregator sources it mines apply URLs from. Nothing to discover "
+                "from `--tier ats`; skipping.[/yellow]"
+            )
+        else:
+            new_companies = discover.discover_new_companies(all_postings, COMPANIES_PATH)
+            if new_companies:
+                discover.append_discovered(new_companies, COMPANIES_PATH)
+                console.print(
+                    f"[bold cyan]Discovered {len(new_companies)} new companies[/bold cyan] — appended to companies.yaml"
+                )
+            else:
+                console.print("--discovery: no new companies found.")
+
+    intern_postings = filters.filter_postings(all_postings, config.get('filters'))
     console.print(f"{len(intern_postings)} look like intern/co-op roles")
 
     recent_postings = [
@@ -197,6 +351,43 @@ def main():
     dedup.save_seen(updated_seen)
 
     console.print(f"[bold]Wrote output/latest.md and output/{run_date}.md[/bold]")
+
+    if args.check_ats:
+        if 'ats' not in tiers:
+            console.print(
+                "[yellow]--check-ats needs the ats tier; re-run without "
+                "`--tier vc`/`--tier simplify` to generate the health report.[/yellow]"
+            )
+            return
+
+        errors = [p for p in problem_companies if p['reason'] == 'error']
+        zeros = [p for p in problem_companies if p['reason'] == 'zero_jobs']
+        unverified = load_unverified(COMPANIES_PATH)
+
+        if not problem_companies:
+            console.print(
+                "[bold green]--check-ats: all ATS companies responded with at least one posting.[/bold green]"
+            )
+        else:
+            if errors:
+                console.print(f"\n[bold red]Errored ({len(errors)}):[/bold red]")
+                for p in errors:
+                    console.print(f"  {p['name']} ({p['ats']})")
+            if zeros:
+                console.print(f"\n[bold yellow]Zero jobs returned ({len(zeros)}):[/bold yellow]")
+                for p in zeros:
+                    console.print(f"  {p['name']} ({p['ats']})")
+            names = [p['name'] for p in problem_companies]
+            marked = mark_unresponsive(names, COMPANIES_PATH)
+            console.print(f"\n[cyan]Marked {marked} companies as unresponsive: true in companies.yaml[/cyan]")
+
+        report_path = output.write_ats_health(
+            problem_companies, unverified, len(companies), run_date
+        )
+        console.print(
+            f"[bold]Wrote {report_path}[/bold] "
+            f"({len(errors)} errored, {len(zeros)} zero-job, {len(unverified)} unverified)"
+        )
 
 
 if __name__ == '__main__':

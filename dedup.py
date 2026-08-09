@@ -7,8 +7,13 @@ STATE_FILE = Path('state/seen.json')
 
 
 def posting_hash(company: str, title: str, location: str) -> str:
+    """Stable dedup key for a posting.
+
+    Not security-sensitive (it's an identity key over public fields) but
+    sha256 avoids tripping security scanners for no benefit.
+    """
     key = f"{company}|{title}|{location}".lower().strip()
-    return hashlib.md5(key.encode()).hexdigest()
+    return hashlib.sha256(key.encode()).hexdigest()
 
 
 def load_seen() -> set:

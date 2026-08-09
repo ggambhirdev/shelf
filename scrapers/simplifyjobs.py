@@ -1,20 +1,22 @@
 """SimplifyJobs fallback scraper.
 
 Fetches the community-maintained internship listings JSON from the
-SimplifyJobs GitHub repository. This is Tier 4 — it lags ATS boards by
+SimplifyJobs GitHub repository. This is Tier 3 — it lags ATS boards by
 hours to days, but covers companies not yet in companies.yaml and those
 that use Workday or other non-API-friendly ATS systems.
 
 The repo name changes each hiring cycle (Summer2026-Internships,
-Summer2027-Internships, etc.). Update LISTINGS_URL when a new cycle opens.
+Summer2027-Internships, ...), so the URL is configurable: set
+`simplifyjobs_listings_url` in config.yaml when a new cycle opens. The
+default below points at the current one.
 """
 from datetime import date, datetime, timezone
 
 import requests
 
-LISTINGS_URL = (
+DEFAULT_LISTINGS_URL = (
     "https://raw.githubusercontent.com/SimplifyJobs/"
-    "Summer2026-Internships/dev/.github/scripts/listings.json"
+    "Summer2026-Internships/refs/heads/dev/.github/scripts/listings.json"
 )
 
 _CURRENT_YEAR = date.today().year
@@ -28,15 +30,19 @@ def _term_is_current(term: str) -> bool:
     return any(str(year) in term for year in _KEEP_YEARS)
 
 
-def fetch(timeout: float = 30.0) -> list[dict]:
+def fetch(listings_url: str | None = None, timeout: float = 30.0) -> list[dict]:
     """Return active internship listings from SimplifyJobs.
+
+    `listings_url` overrides DEFAULT_LISTINGS_URL — pass the next cycle's
+    repo once it opens.
 
     Filters applied:
       - active == true and is_visible == true
       - terms list contains at least one current/future cycle (or is empty/N/A)
     """
+    url = listings_url or DEFAULT_LISTINGS_URL
     try:
-        resp = requests.get(LISTINGS_URL, timeout=timeout)
+        resp = requests.get(url, timeout=timeout)
     except requests.RequestException:
         return []
 

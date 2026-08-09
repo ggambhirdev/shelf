@@ -1,6 +1,24 @@
+# Environments
 .venv/
+venv/
+.env
+
+# Python
 __pycache__/
-*.pyc
-output/*
-state/*
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
+
+# Personal config — copy config.example.yaml to create it
 config.yaml
+
+# Run output and dedup state: per-device, not repository content
+output/
+state/
