@@ -5,18 +5,30 @@ GET https://api.ashbyhq.com/posting-api/job-board/{slug}?includeCompensation=fal
 Note: this endpoint is sometimes documented as a POST with a JSON body,
 but the live API rejects that with 401 Unauthorized — it's actually a
 plain GET with the flag passed as a query parameter.
+
+The full job description arrives in this same response as `descriptionHtml`,
+so no extra request is needed for it.
 """
+from collections.abc import Callable
+
 import requests
 from dateutil import parser as date_parser
 
 API_URL = "https://api.ashbyhq.com/posting-api/job-board/{slug}"
 
 
-def fetch(company: dict, timeout: float = 15.0) -> list[dict]:
+def fetch(
+    company: dict,
+    timeout: float = 15.0,
+    want_description: Callable[[dict], bool] | None = None,
+) -> list[dict]:
     """Fetch postings for a single company from the Ashby API.
 
     Returns a list of normalized posting dicts. Returns an empty list on
     invalid slugs (404) or any request error.
+
+    `want_description` decides, per posting, whether to keep the job
+    description under `description_html`.
     """
     slug = company["slug"]
     url = API_URL.format(slug=slug)
@@ -57,7 +69,7 @@ def fetch(company: dict, timeout: float = 15.0) -> list[dict]:
             except (ValueError, TypeError):
                 posted_date = None
 
-        postings.append({
+        posting = {
             "company": company["name"],
             "title": title,
             "location": location,
@@ -66,6 +78,13 @@ def fetch(company: dict, timeout: float = 15.0) -> list[dict]:
             "posted_date": posted_date,
             "employment_type": employment_type,
             "commitment": "",
-        })
+        }
+
+        if want_description is not None and want_description(posting):
+            description = (job.get("descriptionHtml") or "").strip()
+            if description:
+                posting["description_html"] = description
+
+        postings.append(posting)
 
     return postings

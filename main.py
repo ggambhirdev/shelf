@@ -37,6 +37,11 @@ ATS_SCRAPERS = {
     'phenom': phenom.fetch,
 }
 
+# ATSes whose list response already carries the full job description, so it
+# costs no extra request to keep it. The rest need a request per posting and
+# are handled after dedup, where there are far fewer postings to pay for.
+INLINE_DESCRIPTION_ATS = {'greenhouse', 'lever', 'ashby', 'gem'}
+
 CONFIG_PATH = Path('config.yaml')
 COMPANIES_PATH = Path('companies.yaml')
 
@@ -124,11 +129,39 @@ def is_recent(posted_date: str | None, recency_days: int) -> bool:
     return (date.today() - posted) <= timedelta(days=recency_days)
 
 
-def _scrape_one_ats(company: dict, fetch_fn, semaphore: threading.Semaphore, rate_limit_sleep: float) -> tuple[str, list[dict], dict, bool]:
+def wants_description(posting: dict) -> bool:
+    """Whether to keep a posting's job description during the fetch.
+
+    Gated on the hardcoded intern rule alone — not the configurable title
+    exclusions — so it stays cheap and can't be tuned into discarding
+    something worth scoring. Without a gate, a run would hold a description
+    for every posting across ~900 companies, which is hundreds of MB for data
+    the title filter discards moments later.
+    """
+    return filters.is_intern_role(
+        posting.get('title', ''),
+        posting.get('employment_type', ''),
+        posting.get('commitment', ''),
+    )
+
+
+def _scrape_one_ats(
+    company: dict,
+    fetch_fn,
+    semaphore: threading.Semaphore,
+    rate_limit_sleep: float,
+    want_description=None,
+) -> tuple[str, list[dict], dict, bool]:
+    # Only the scrapers that can supply a description for free accept the
+    # predicate; the rest keep the original two-argument signature.
+    kwargs = {}
+    if want_description is not None and company['ats'] in INLINE_DESCRIPTION_ATS:
+        kwargs['want_description'] = want_description
+
     with semaphore:
         error = False
         try:
-            postings = fetch_fn(company)
+            postings = fetch_fn(company, **kwargs)
         except Exception as exc:
             console.print(f"[yellow]warning:[/yellow] {company['name']} ({company['ats']}) failed: {exc}")
             postings = []
@@ -142,6 +175,7 @@ def run_ats_scrapers(
     rate_limit_sleep: float,
     max_workers: int = 40,
     max_concurrent_per_ats: int = 3,
+    want_description=None,
 ) -> tuple[list[dict], dict, list[dict]]:
     """Fetch postings from every Tier 1 ATS company concurrently.
 
@@ -161,7 +195,10 @@ def run_ats_scrapers(
 
     with ThreadPoolExecutor(max_workers=max_workers) as executor:
         futures = {
-            executor.submit(_scrape_one_ats, c, ATS_SCRAPERS[c['ats']], sems[c['ats']], rate_limit_sleep): c
+            executor.submit(
+                _scrape_one_ats, c, ATS_SCRAPERS[c['ats']], sems[c['ats']],
+                rate_limit_sleep, want_description,
+            ): c
             for c in companies
         }
         for future in track(as_completed(futures), total=len(companies), description="Scraping ATS companies...", console=console):
@@ -318,6 +355,7 @@ def main():
             config['rate_limit_sleep'],
             config['max_workers'],
             config['max_concurrent_per_ats'],
+            want_description=wants_description if args.enhanced else None,
         )
         all_postings.extend(ats_postings)
         source_counts.update(ats_counts)
@@ -389,6 +427,11 @@ def main():
     # never inclusion, so the cap stays applied on keyword relevance and the
     # cost of scoring stays bounded by config.
     if args.enhanced:
+        with_description = sum(1 for p in new_postings if p.get('description_html'))
+        console.print(
+            f"{with_description}/{len(new_postings)} postings arrived with a "
+            "job description"
+        )
         console.print(
             "[yellow]Enhanced scoring is not implemented yet. Writing "
             "keyword-ordered output.[/yellow]"
