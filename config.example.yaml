@@ -80,3 +80,68 @@ filters:
   # and city lists are a hand-maintained heuristic, not a geo classifier —
   # prefer locations_filter for non-US searches.
   us_locations_only: false
+
+# ── Enhanced mode (-e / --enhanced) ───────────────────────────────────────
+# Opt-in semantic scoring of job descriptions against your resume — or, with
+# no resume, against the relevant_keywords above. Score changes the ordering
+# of the report; nothing is ever filtered out by it.
+#
+# Requires a local Ollama (https://ollama.com). Everything runs on your
+# machine. This whole block is ignored unless you pass -e.
+enhanced:
+
+  # Profile inputs. --resume and --extra override these on the command line.
+  # resume_path takes .pdf (preferred), .md or .txt; extra_path takes .md or
+  # .txt and needs a resume to attach to.
+  resume_path: ""
+  extra_path: ""
+
+  ollama_url: "http://localhost:11434"
+  embedding_model: "nomic-embed-text"
+  llm_model: "qwen2.5:7b-instruct"
+
+  # If nothing is already answering at ollama_url, -e starts Ollama in Docker
+  # for you and stops it again when the run ends. An Ollama you started
+  # yourself always takes precedence — this never fights it for the port.
+  #
+  # Models are cached in a named volume, so the (slow, multi-GB) first
+  # download survives the container being stopped or removed.
+  docker:
+    enabled: true
+    image: "ollama/ollama"
+    container_name: "shelf-ollama"
+    volume: "shelf-ollama-models"
+    startup_timeout: 120.0
+    # Extra `docker run` flags, e.g. ["--gpus", "all"] for an NVIDIA GPU.
+    extra_args: []
+
+  # Relative weight of the two similarity signals. Normalized, so 4/1 and
+  # 0.8/0.2 mean the same thing. With no resume these are forced to 0.0/1.0
+  # and scoring runs entirely against relevant_keywords.
+  weights:
+    profile: 0.8
+    keyword: 0.2
+
+  # Short keywords embed poorly on their own, so acronyms are expanded before
+  # they're compared against job descriptions. Built-in expansions cover
+  # ai, ml, nlp, qa, sre and friends; add or override them here.
+  # e.g.  fpga: "field programmable gate arrays"
+  keyword_expansions: {}
+
+  llm_stage:
+    # After the fast embedding pass, run the larger model over this many
+    # top-scoring postings for a final score and a one-line explanation.
+    # A fixed count keeps runtime predictable no matter how large a run is.
+    # Set to 0 to skip the LLM entirely — useful on modest hardware, and it
+    # also drops the llm_model requirement.
+    top_n: 25
+
+  # Fetching job descriptions from the ATSes that don't return them inline.
+  # Concurrency per ATS adapts on its own: it halves on a 429 and creeps back
+  # up after a streak of clean responses, so there's no number to hand-tune.
+  jd_fetch:
+    initial_workers_per_ats: 4
+    min_workers_per_ats: 1
+    max_workers_per_ats: 12
+    success_streak: 20
+    timeout: 20.0

@@ -20,9 +20,18 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# Enhanced mode (-e) reads PDF resumes. pdfplumber pulls in pdfminer.six and
+# Pillow, which is heavy next to the four runtime deps above, and it's only
+# reachable when --resume points at a .pdf — resume mode works without it if
+# you pass a .md or .txt instead. So it's an extra, imported lazily.
+enhanced = [
+    "pdfplumber",
+]
 dev = [
     # >=7 for the `pythonpath` ini option used below.
     "pytest>=7",
+    # So the PDF extraction tests run in CI rather than skipping.
+    "pdfplumber",
 ]
 
 [tool.uv]

@@ -20,6 +20,8 @@ import filters
 import dedup
 import output
 import discover
+import enhanced
+from enhanced import preflight
 
 console = Console()
 
@@ -53,6 +55,9 @@ DEFAULT_CONFIG = {
     # filters.py for the shipped defaults and examples/infra.yaml for a
     # narrower profile. Omitted keys fall back to those defaults.
     'filters': {},
+    # Enhanced mode (-e). Inert unless the flag is passed; see
+    # enhanced/__init__.py for the shipped defaults.
+    'enhanced': {},
 }
 
 
@@ -243,7 +248,35 @@ def parse_args() -> argparse.Namespace:
         action='store_true',
         help="Append newly-discovered companies from vc/simplify posting URLs to companies.yaml.",
     )
-    return parser.parse_args()
+    parser.add_argument(
+        '-e',
+        '--enhanced',
+        action='store_true',
+        help="Score postings against your resume (or your configured relevant_keywords) using a local Ollama model. Changes ordering only — nothing is filtered out by score.",
+    )
+    parser.add_argument(
+        '--resume',
+        metavar='PATH',
+        help="Resume to score against: .pdf (preferred), .md or .txt. Requires --enhanced. Without it, scoring falls back to your configured relevant_keywords.",
+    )
+    parser.add_argument(
+        '--extra',
+        metavar='PATH',
+        help="Additional context appended to the resume (.txt or .md). Requires --resume.",
+    )
+
+    args = parser.parse_args()
+
+    # Silently ignoring a path the user took the trouble to type would be
+    # worse than refusing it. The --extra-needs-a-resume rule is *not* checked
+    # here: it applies to the merged CLI+config result, so it lives in
+    # enhanced.profile.build() where the config is known.
+    if not args.enhanced:
+        for flag in ('resume', 'extra'):
+            if getattr(args, flag):
+                parser.error(f"--{flag} has no effect without --enhanced")
+
+    return args
 
 
 def main():
@@ -251,6 +284,26 @@ def main():
     tiers = set(args.tier)
 
     config = load_config()
+
+    # Enhanced mode validates everything it needs *before* the first request.
+    # A run reaches scoring only after hundreds of HTTP calls, so an unpulled
+    # model or an unreadable resume has to fail here, not there.
+    enhanced_config = None
+    if args.enhanced:
+        try:
+            enhanced_config = enhanced.resolve_config(config.get('enhanced'))
+            profile = preflight.run(
+                enhanced_config,
+                config.get('filters'),
+                resume_arg=args.resume,
+                extra_arg=args.extra,
+            )
+        except enhanced.EnhancedError as exc:
+            console.print(f"[bold red]enhanced mode:[/bold red] {exc}")
+            raise SystemExit(1)
+        for line in preflight.describe(profile, enhanced_config):
+            console.print(f"[cyan]{line}[/cyan]")
+
     all_postings: list[dict] = []
     source_counts: dict = {}
 
@@ -331,6 +384,15 @@ def main():
 
     new_postings.sort(key=lambda p: -p.get('relevance_score', 0))
     new_postings = new_postings[:config['max_results_per_run']]
+
+    # Enhanced scoring slots in here, after the cap: score changes ordering,
+    # never inclusion, so the cap stays applied on keyword relevance and the
+    # cost of scoring stays bounded by config.
+    if args.enhanced:
+        console.print(
+            "[yellow]Enhanced scoring is not implemented yet. Writing "
+            "keyword-ordered output.[/yellow]"
+        )
 
     run_date = date.today().isoformat()
     source_labels = {
