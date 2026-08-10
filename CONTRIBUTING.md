@@ -5,8 +5,6 @@ There are two main ways to contribute, in rough order of how often they're neede
 1. **Add companies** to `companies.yaml` (no Python required)
 2. **Add a scraper** for a new ATS platform (Python)
 
-[docs/github-issues.md](docs/github-issues.md) tracks the current backlog if
-you'd rather pick something up than find your own.
 
 ## Scope
 
@@ -137,8 +135,7 @@ someone to open the careers page and read the embed.
 ## Path 2 — Add a new ATS platform
 
 Most valuable when several `direct`/UNVERIFIED companies share a backend.
-[docs/ats-notes.md](docs/ats-notes.md) has the per-platform research notes,
-and [docs/github-issues.md](docs/github-issues.md) has the backlog.
+[docs/ats-notes.md](docs/ats-notes.md) has the per-platform research notes.
 
 1. Create `scrapers/<ats>.py` — copy an existing one, they're ~60–90 lines.
    Implement:

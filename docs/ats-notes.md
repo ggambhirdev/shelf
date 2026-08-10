@@ -6,8 +6,7 @@ first go around. Read the section for a platform before adding companies to
 it or changing its scraper.
 
 For *finding* which ATS a given company uses, see
-[discovery.md](discovery.md). For platforms not yet supported, see
-[github-issues.md](github-issues.md).
+[discovery.md](discovery.md).
 
 All endpoints below were probed live on 2026-06-15.
 
