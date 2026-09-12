@@ -128,6 +128,14 @@ enhanced:
   # e.g.  fpga: "field programmable gate arrays"
   keyword_expansions: {}
 
+  # Score thresholds the report groups by. Similarity does not spread evenly
+  # across 0-100, and the useful range depends on the embedding model and on
+  # how specific your keywords are — every run prints its own score
+  # distribution, so set these against those numbers rather than guessing.
+  bands:
+    strong: 80
+    relevant: 60
+
   llm_stage:
     # After the fast embedding pass, run the larger model over this many
     # top-scoring postings for a final score and a one-line explanation.

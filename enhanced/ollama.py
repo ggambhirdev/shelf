@@ -32,6 +32,21 @@ DEFAULT_TIMEOUT = 5.0
 PULL_CONNECT_TIMEOUT = 10.0
 PULL_READ_TIMEOUT = 120.0
 
+EMBED_TIMEOUT = 180.0
+EMBED_BATCH = 32
+
+# nomic-embed-text is trained with task prefixes and measurably degrades
+# without them: the query side and the document side are embedded into
+# different regions of the space on purpose. Other models don't use this
+# convention, and prefixing them would just add noise to every input.
+NOMIC_PREFIXES = ('search_query: ', 'search_document: ')
+NO_PREFIXES = ('', '')
+
+
+def task_prefixes(model: str) -> tuple[str, str]:
+    """(query_prefix, document_prefix) for `model`."""
+    return NOMIC_PREFIXES if (model or '').startswith('nomic-embed') else NO_PREFIXES
+
 
 class OllamaError(EnhancedError):
     """Ollama is unreachable, unhealthy, or missing a required model."""
@@ -157,6 +172,68 @@ def pull_model(base_url: str, model: str) -> None:
                 progress.update(task, description=f'{model} · {status}')
 
     console.print(f"[dim]Pulled {model}.[/dim]")
+
+
+def embed(
+    base_url: str,
+    model: str,
+    texts: list[str],
+    *,
+    prefix: str = '',
+    timeout: float = EMBED_TIMEOUT,
+    batch_size: int = EMBED_BATCH,
+) -> list[list[float]]:
+    """Embed `texts`, returning one vector each, in the same order.
+
+    Batched because a run embeds thousands of chunks and one request per
+    chunk spends more time in HTTP round-trips than in the model.
+    """
+    if not texts:
+        return []
+
+    url = f"{base_url.rstrip('/')}/api/embed"
+    vectors: list[list[float]] = []
+
+    for start in range(0, len(texts), batch_size):
+        batch = [f'{prefix}{t}' for t in texts[start:start + batch_size]]
+
+        try:
+            resp = requests.post(
+                url, json={'model': model, 'input': batch}, timeout=timeout
+            )
+        except requests.RequestException as exc:
+            raise OllamaError(
+                f"Embedding request failed ({type(exc).__name__}).\n"
+                f"  fix: check the Ollama server at {base_url} is still up."
+            ) from exc
+
+        if resp.status_code != 200:
+            detail = resp.text.strip()[:200]
+            raise OllamaError(
+                f"Ollama returned HTTP {resp.status_code} from /api/embed.\n"
+                f"  {detail}\n"
+                f"  fix: confirm `{model}` is an embedding model — a chat model "
+                "will not work here."
+            )
+
+        try:
+            payload = resp.json()
+        except ValueError as exc:
+            raise OllamaError(
+                "Ollama returned a non-JSON response from /api/embed."
+            ) from exc
+
+        batch_vectors = payload.get('embeddings')
+        if not isinstance(batch_vectors, list) or len(batch_vectors) != len(batch):
+            raise OllamaError(
+                f"Ollama returned {len(batch_vectors or [])} embeddings for "
+                f"{len(batch)} inputs.\n"
+                "  fix: this usually means an old Ollama without batch /api/embed "
+                "support — update it."
+            )
+        vectors.extend(batch_vectors)
+
+    return vectors
 
 
 def list_models(base_url: str, timeout: float = DEFAULT_TIMEOUT) -> list[str]:

@@ -17,6 +17,15 @@ RELEVANCE_BANDS = [
     ('Other Intern Roles', lambda s: s == 0),
 ]
 
+# Default score thresholds for enhanced runs, overridable via
+# `enhanced.bands` in config.yaml.
+#
+# Cosine similarity does not spread evenly across 0-100, and the useful range
+# depends on both the embedding model and how specific your keywords are — so
+# every run prints its own score distribution, and these are meant to be set
+# against those numbers rather than guessed at.
+DEFAULT_BANDS = {'strong': 80, 'relevant': 60}
+
 # Display labels for each scraper's `source` value.
 SOURCE_LABELS = {
     'greenhouse': 'Greenhouse',
@@ -42,27 +51,91 @@ def _format_entry(posting: dict) -> str:
     parts.append(f"[Apply]({posting['url']})")
     if posting.get('posted_date'):
         parts.append(posting['posted_date'])
-    return "- " + " | ".join(parts)
+
+    line = "- " + " | ".join(parts)
+
+    score = posting.get('llm_score')
+    if score is None:
+        score = posting.get('match_score')
+    if score is not None:
+        line += f" — **{score}**"
+    if posting.get('match_reason'):
+        line += f" · {posting['match_reason']}"
+    return line
 
 
-def render_markdown(new_postings: list[dict], total_fetched: int, source_counts: dict, run_date: str) -> str:
+def _is_enhanced(postings: list[dict]) -> bool:
+    """True if this run scored anything — an unscored run renders as before."""
+    return any(p.get('match_score') is not None for p in postings)
+
+
+def _score_bands(
+    sorted_postings: list[dict], thresholds: dict | None = None
+) -> list[tuple[str, list[dict]]]:
+    """Group by similarity score, with anything unscored kept in a tail."""
+    limits = {**DEFAULT_BANDS, **(thresholds or {})}
+    strong, relevant = limits['strong'], limits['relevant']
+
+    scored = [p for p in sorted_postings if p.get('match_score') is not None]
+    unscored = [p for p in sorted_postings if p.get('match_score') is None]
+
+    bands = [
+        (f'Strong match ({strong}+)',
+         [p for p in scored if p['match_score'] >= strong]),
+        (f'Worth a look ({relevant}-{strong - 1})',
+         [p for p in scored if relevant <= p['match_score'] < strong]),
+        (f'Rest (below {relevant})',
+         [p for p in scored if p['match_score'] < relevant]),
+    ]
+    if unscored:
+        bands.append(('Unscored', unscored))
+    return bands
+
+
+def _relevance_bands(sorted_postings: list[dict]) -> list[tuple[str, list[dict]]]:
+    return [
+        (name, [p for p in sorted_postings if predicate(p.get('relevance_score', 0))])
+        for name, predicate in RELEVANCE_BANDS
+    ]
+
+
+def render_markdown(
+    new_postings: list[dict],
+    total_fetched: int,
+    source_counts: dict,
+    run_date: str,
+    enhanced: dict | None = None,
+) -> str:
     lines = [
         f"# Internship Postings — {run_date}",
         f"New since last run: {len(new_postings)} | Total fetched: {total_fetched} | "
         f"Sources: {', '.join(f'{name} ({count})' for name, count in source_counts.items())}",
-        "",
-        "---",
-        "",
     ]
 
-    sorted_postings = sorted(
-        new_postings,
-        key=lambda p: (-p.get('relevance_score', 0), p['company'].lower(), p['title'].lower()),
-    )
+    if enhanced:
+        scored = sum(1 for p in new_postings if p.get('match_score') is not None)
+        detail = f"Scored {scored}/{len(new_postings)} against {enhanced['profile']}"
+        if enhanced.get('models'):
+            detail += f" | Models: {enhanced['models']}"
+        lines.append("")
+        lines.append(f"_{detail}_")
+
+    lines += ["", "---", ""]
+
+    if _is_enhanced(new_postings):
+        # Unscored postings sort last but are still listed: score changes the
+        # order of the report, never who appears in it.
+        sorted_postings = sorted(new_postings, key=_enhanced_sort_key)
+        bands = _score_bands(sorted_postings, (enhanced or {}).get('bands'))
+    else:
+        sorted_postings = sorted(
+            new_postings,
+            key=lambda p: (-p.get('relevance_score', 0), p['company'].lower(), p['title'].lower()),
+        )
+        bands = _relevance_bands(sorted_postings)
 
     any_band_rendered = False
-    for band_name, predicate in RELEVANCE_BANDS:
-        band = [p for p in sorted_postings if predicate(p.get('relevance_score', 0))]
+    for band_name, band in bands:
         if not band:
             continue
         any_band_rendered = True
@@ -82,6 +155,19 @@ def render_markdown(new_postings: list[dict], total_fetched: int, source_counts:
     return "\n".join(lines) + "\n"
 
 
+def _enhanced_sort_key(posting: dict) -> tuple:
+    """Best available score, then keyword relevance, then name."""
+    score = posting.get('llm_score')
+    if score is None:
+        score = posting.get('match_score')
+    return (
+        -(score if score is not None else -1),
+        -posting.get('relevance_score', 0),
+        posting['company'].lower(),
+        posting['title'].lower(),
+    )
+
+
 def _load_all_json() -> list[dict]:
     if ALL_JSON_PATH.exists():
         try:
@@ -91,7 +177,13 @@ def _load_all_json() -> list[dict]:
     return []
 
 
-def write_output(new_postings: list[dict], total_fetched: int, source_counts: dict, run_date: str | None = None):
+def write_output(
+    new_postings: list[dict],
+    total_fetched: int,
+    source_counts: dict,
+    run_date: str | None = None,
+    enhanced: dict | None = None,
+):
     """Write output/latest.md, output/YYYY-MM-DD.md, and merge into output/all.json.
 
     `new_postings` should already be filtered, scored, and deduplicated:
@@ -102,7 +194,9 @@ def write_output(new_postings: list[dict], total_fetched: int, source_counts: di
     run_date = run_date or date.today().isoformat()
     OUTPUT_DIR.mkdir(exist_ok=True)
 
-    markdown = render_markdown(new_postings, total_fetched, source_counts, run_date)
+    markdown = render_markdown(
+        new_postings, total_fetched, source_counts, run_date, enhanced
+    )
     LATEST_PATH.write_text(markdown)
 
     dated_path = OUTPUT_DIR / f"{run_date}.md"
@@ -127,6 +221,12 @@ def write_output(new_postings: list[dict], total_fetched: int, source_counts: di
             'seen_date': run_date,
             'relevance_score': posting.get('relevance_score', 0),
         }
+        # Enhanced fields only appear for runs that produced them, so a
+        # default run's all.json keeps exactly the shape it always had.
+        for field in ('keyword_score', 'profile_score', 'match_score',
+                      'llm_score', 'match_reason'):
+            if posting.get(field) is not None:
+                entry[field] = posting[field]
         by_id[entry['id']] = entry
 
     ALL_JSON_PATH.write_text(json.dumps(list(by_id.values()), indent=2))

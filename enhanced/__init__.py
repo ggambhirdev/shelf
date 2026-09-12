@@ -50,6 +50,15 @@ DEFAULT_ENHANCED_CONFIG = {
     # merged over profile.KEYWORD_EXPANSIONS.
     'keyword_expansions': {},
 
+    # Score thresholds for the report's groupings. Cosine similarity does not
+    # spread evenly across 0-100 and its useful range depends on the embedding
+    # model and on how specific the keywords are, so these are meant to be
+    # adjusted against the score distribution each run prints.
+    'bands': {
+        'strong': 80,
+        'relevant': 60,
+    },
+
     'llm_stage': {
         # Run the LLM over this many top-scoring postings. 0 disables stage 2
         # entirely and drops the LLM model requirement from preflight.
@@ -72,7 +81,7 @@ DEFAULT_ENHANCED_CONFIG = {
 # `keyword_expansions` is deliberately *not* in here: it's an open-ended user
 # map, merged against the built-in expansions in profile.py rather than
 # against a default set of config keys.
-_NESTED_KEYS = ('weights', 'llm_stage', 'jd_fetch', 'docker')
+_NESTED_KEYS = ('weights', 'bands', 'llm_stage', 'jd_fetch', 'docker')
 
 
 class EnhancedError(Exception):

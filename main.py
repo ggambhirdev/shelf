@@ -21,7 +21,7 @@ import dedup
 import output
 import discover
 import enhanced
-from enhanced import preflight
+from enhanced import preflight, score
 
 console = Console()
 
@@ -426,16 +426,25 @@ def main():
     # Enhanced scoring slots in here, after the cap: score changes ordering,
     # never inclusion, so the cap stays applied on keyword relevance and the
     # cost of scoring stays bounded by config.
+    enhanced_summary = None
     if args.enhanced:
         with_description = sum(1 for p in new_postings if p.get('description_html'))
         console.print(
             f"{with_description}/{len(new_postings)} postings arrived with a "
             "job description"
         )
-        console.print(
-            "[yellow]Enhanced scoring is not implemented yet. Writing "
-            "keyword-ordered output.[/yellow]"
+        new_postings = score.score_postings(
+            new_postings, profile, enhanced_config, console
         )
+        new_postings.sort(key=score.sort_key)
+        enhanced_summary = {
+            'profile': (
+                f"resume ({profile.resume_path.name})" if profile.uses_resume
+                else f"{len(profile.keywords)} keywords"
+            ),
+            'models': enhanced_config['embedding_model'],
+            'bands': enhanced_config['bands'],
+        }
 
     run_date = date.today().isoformat()
     source_labels = {
@@ -452,7 +461,9 @@ def main():
         'YC': source_counts.get('yc', 0),
         'SimplifyJobs': source_counts.get('simplifyjobs', 0),
     }
-    output.write_output(new_postings, len(all_postings), source_labels, run_date)
+    output.write_output(
+        new_postings, len(all_postings), source_labels, run_date, enhanced_summary
+    )
     dedup.save_seen(updated_seen)
 
     console.print(f"[bold]Wrote output/latest.md and output/{run_date}.md[/bold]")
